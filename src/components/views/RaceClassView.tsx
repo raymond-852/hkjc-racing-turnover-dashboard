@@ -11,12 +11,15 @@ import {
 } from '../../utils/format';
 import { EChart, getChartThemeTokens } from '../charts/EChart';
 import { KpiCard } from '../charts/KpiCard';
+import { ChartInfoButton } from '../charts/ChartInfoModal';
+import type { ChartInfoId } from '../../data/chartInfo';
 
 interface RaceClassViewProps {
   races: RaceRecord[];
   loadingRaces: boolean;
   channel: ChannelFilter;
   theme: ThemeMode;
+  onOpenInfo: (id: ChartInfoId) => void;
 }
 
 const CLASS_ORDER = [
@@ -41,7 +44,7 @@ function distanceBand(dist: number): string {
   return 'Staying (≥2200m)';
 }
 
-export function RaceClassView({ races, loadingRaces, channel, theme }: RaceClassViewProps) {
+export function RaceClassView({ races, loadingRaces, channel, theme, onOpenInfo }: RaceClassViewProps) {
   const tokens = getChartThemeTokens(theme);
 
   const analytics = useMemo(() => {
@@ -449,25 +452,37 @@ export function RaceClassView({ races, loadingRaces, channel, theme }: RaceClass
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Turnover by Horse Class (Total Volume vs. Avg / Race)
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Bars = cumulative handle (HK$B); Gold diamonds = unit handle per race (HK$M)
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Turnover by Horse Class (Total Volume vs. Avg / Race)
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Bars = cumulative handle (HK$B); Gold diamonds = unit handle per race (HK$M)
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Turnover by Horse Class"
+              onClick={() => onOpenInfo('races_horse_class')}
+            />
           </div>
           <EChart option={classOption} theme={theme} height={360} />
         </div>
 
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Field-Size Elasticity &amp; Exotic Pool Engagement
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Larger starter counts lift both total race handle and punter appetite for Pair &amp; Exotic pools
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Field-Size Elasticity &amp; Exotic Pool Engagement
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Larger starter counts lift both total race handle and punter appetite for Pair &amp; Exotic pools
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Field-Size Elasticity & Exotic Pool Engagement"
+              onClick={() => onOpenInfo('races_field_elasticity')}
+            />
           </div>
           <EChart option={fieldOption} theme={theme} height={360} />
         </div>
@@ -475,25 +490,37 @@ export function RaceClassView({ races, loadingRaces, channel, theme }: RaceClass
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Within-Meeting Race Sequence Momentum (R1 → R11)
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Illustrates wagering build-up from early Class 5 openers into feature &amp; Six Up climax races
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Within-Meeting Race Sequence Momentum (R1 → R11)
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Illustrates wagering build-up from early Class 5 openers into feature &amp; Six Up climax races
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Within-Meeting Race Sequence Momentum"
+              onClick={() => onOpenInfo('races_sequence_momentum')}
+            />
           </div>
           <EChart option={seqOption} theme={theme} height={300} />
         </div>
 
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Surface &amp; Distance Band Liquidity Matrix (Avg HK$M / Race)
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Compares Turf vs. All-Weather Track (AWT) depth across Sprint, Mile, Middle, and Staying trips
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Surface &amp; Distance Band Liquidity Matrix (Avg HK$M / Race)
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Compares Turf vs. All-Weather Track (AWT) depth across Sprint, Mile, Middle, and Staying trips
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Surface & Distance Band Liquidity Matrix"
+              onClick={() => onOpenInfo('races_surface_distance')}
+            />
           </div>
           <EChart option={heatmapOption} theme={theme} height={300} />
         </div>

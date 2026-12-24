@@ -21,6 +21,8 @@ import {
   provenanceLabel,
 } from '../../utils/format';
 import { EChart, getChartThemeTokens } from '../charts/EChart';
+import { ChartInfoButton } from '../charts/ChartInfoModal';
+import type { ChartInfoId } from '../../data/chartInfo';
 
 interface MeetingExplorerViewProps {
   meetings: MeetingRecord[];
@@ -29,6 +31,10 @@ interface MeetingExplorerViewProps {
   theme: ThemeMode;
   selectedMeetingId: string | null;
   onSelectMeetingId: (id: string) => void;
+  onOpenInfo: (
+    id: ChartInfoId,
+    extra?: { meeting?: MeetingRecord | null; race?: RaceRecord | null },
+  ) => void;
 }
 
 type SortKey = 'date_desc' | 'turnover_desc' | 'commingle_desc' | 'variance_desc';
@@ -40,6 +46,7 @@ export function MeetingExplorerView({
   theme,
   selectedMeetingId,
   onSelectMeetingId,
+  onOpenInfo,
 }: MeetingExplorerViewProps) {
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('date_desc');
@@ -417,7 +424,7 @@ export function MeetingExplorerView({
 
             {/* Level 2: Race-by-Race Profile */}
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-2 flex items-start justify-between gap-2">
                 <div>
                   <h4 className="font-display text-sm font-bold text-[var(--text-primary)]">
                     Level 2 · Race-by-Race Turnover Profile
@@ -426,6 +433,15 @@ export function MeetingExplorerView({
                     Click any race bar or pill below to inspect its 14-pool wagering mix (Gold = selected; Purple = G1)
                   </p>
                 </div>
+                <ChartInfoButton
+                  chartTitle="Level 2 Race-by-Race Turnover Profile"
+                  onClick={() =>
+                    onOpenInfo('explorer_race_profile', {
+                      meeting: activeMeeting,
+                      race: activeRace,
+                    })
+                  }
+                />
               </div>
 
               {activeRaces.length > 0 ? (
@@ -467,7 +483,7 @@ export function MeetingExplorerView({
 
             {/* Level 3: Individual Race 14-Pool Breakdown */}
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-2 flex items-start justify-between gap-2">
                 <div>
                   <h4 className="font-display text-sm font-bold text-[var(--text-primary)]">
                     {activeRace
@@ -482,6 +498,15 @@ export function MeetingExplorerView({
                     </p>
                   )}
                 </div>
+                <ChartInfoButton
+                  chartTitle="Level 3 Race 14-Pool Breakdown"
+                  onClick={() =>
+                    onOpenInfo('explorer_pool_breakdown', {
+                      meeting: activeMeeting,
+                      race: activeRace,
+                    })
+                  }
+                />
               </div>
               <EChart option={poolDrillOption} theme={theme} height={310} />
             </div>

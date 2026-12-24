@@ -6,12 +6,15 @@ import type { ThemeMode } from '../../hooks/useTheme';
 import { formatHKD, formatHKDShort, formatPct } from '../../utils/format';
 import { EChart, getChartThemeTokens } from '../charts/EChart';
 import { KpiCard } from '../charts/KpiCard';
+import { ChartInfoButton } from '../charts/ChartInfoModal';
+import type { ChartInfoId } from '../../data/chartInfo';
 
 interface CommingleSimulcastViewProps {
   meetings: MeetingRecord[];
   seasonsSummary: SeasonSummary[];
   theme: ThemeMode;
   onSelectMeeting: (meeting: MeetingRecord) => void;
+  onOpenInfo: (id: ChartInfoId) => void;
 }
 
 export function CommingleSimulcastView({
@@ -19,6 +22,7 @@ export function CommingleSimulcastView({
   seasonsSummary,
   theme,
   onSelectMeeting,
+  onOpenInfo,
 }: CommingleSimulcastViewProps) {
   const tokens = getChartThemeTokens(theme);
 
@@ -298,25 +302,37 @@ export function CommingleSimulcastView({
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Structural Divergence: Local HK vs. Commingling &amp; Simulcast
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Official HKJC macro trend showing flat domestic handle offset by surging global commingling &amp; simulcasts
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Structural Divergence: Local HK vs. Commingling &amp; Simulcast
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Official HKJC macro trend showing flat domestic handle offset by surging global commingling &amp; simulcasts
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Structural Divergence: Local HK vs. Commingling & Simulcast"
+              onClick={() => onOpenInfo('commingle_divergence')}
+            />
           </div>
           <EChart option={divergenceOption} theme={theme} height={330} />
         </div>
 
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Simulcast &amp; World Pool Calendar Expansion vs. Unit Handle
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Tracks race-count scaling (368 → 492 simulcast races) alongside average handle per simulcast race
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Simulcast &amp; World Pool Calendar Expansion vs. Unit Handle
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Tracks race-count scaling (368 → 492 simulcast races) alongside average handle per simulcast race
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Simulcast & World Pool Calendar Expansion"
+              onClick={() => onOpenInfo('commingle_expansion')}
+            />
           </div>
           <EChart option={expansionOption} theme={theme} height={330} />
         </div>
@@ -324,13 +340,19 @@ export function CommingleSimulcastView({
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5 xl:col-span-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Simulcast Turnover by Host Jurisdiction
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Overseas simulcast volume split between HK outbound bets and World Pool commingling
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Simulcast Turnover by Host Jurisdiction
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Overseas simulcast volume split between HK outbound bets and World Pool commingling
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Simulcast Turnover by Host Jurisdiction"
+              onClick={() => onOpenInfo('commingle_jurisdictions')}
+            />
           </div>
           {stats.jurisdictions.length > 0 ? (
             <EChart option={jurisdictionOption} theme={theme} height={320} />

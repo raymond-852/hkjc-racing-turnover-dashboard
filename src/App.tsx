@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import type { DashboardFilters, DashboardTab, MeetingRecord } from './types/racing';
+import { useMemo, useState } from 'react';
+import type { DashboardFilters, DashboardTab, MeetingRecord, RaceRecord } from './types/racing';
+import type { ChartInfoId } from './data/chartInfo';
 import { useTheme } from './hooks/useTheme';
 import { useRacingData } from './hooks/useRacingData';
 import { exportMeetingsToCsv } from './utils/csv';
@@ -7,6 +8,7 @@ import { Header } from './components/layout/Header';
 import { GlobalFilterBar } from './components/layout/GlobalFilterBar';
 import { MethodologyDrawer } from './components/layout/MethodologyDrawer';
 import { ImportModal } from './components/layout/ImportModal';
+import { ChartInfoModal } from './components/charts/ChartInfoModal';
 import { ExecutiveOverview } from './components/views/ExecutiveOverview';
 import { PoolBehaviourView } from './components/views/PoolBehaviourView';
 import { RaceClassView } from './components/views/RaceClassView';
@@ -25,6 +27,11 @@ export default function App() {
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [activeChartInfo, setActiveChartInfo] = useState<ChartInfoId | null>(null);
+  const [explorerContext, setExplorerContext] = useState<{
+    meeting?: MeetingRecord | null;
+    race?: RaceRecord | null;
+  }>({});
 
   const {
     manifest,
@@ -42,6 +49,35 @@ export default function App() {
   } = useRacingData(filters);
 
   const seasons = manifest?.seasons.map((s) => s.season) ?? ['2023/24', '2024/25', '2025/26', '2026/27'];
+
+  const sliceContext = useMemo(() => {
+    let liveCount = 0;
+    let calibratedCount = 0;
+    let customCount = 0;
+    for (const m of filteredMeetings) {
+      if (m.provenance === 'live_captured') liveCount++;
+      else if (m.provenance === 'custom_import') customCount++;
+      else calibratedCount++;
+    }
+    return {
+      filters,
+      meetingCount: filteredMeetings.length,
+      raceCount: filteredMeetings.reduce((a, m) => a + m.raceCount, 0),
+      liveCount,
+      calibratedCount,
+      customCount,
+      selectedMeeting: explorerContext.meeting ?? null,
+      selectedRace: explorerContext.race ?? null,
+    };
+  }, [filters, filteredMeetings, explorerContext]);
+
+  const handleOpenChartInfo = (
+    id: ChartInfoId,
+    extra?: { meeting?: MeetingRecord | null; race?: RaceRecord | null },
+  ) => {
+    setExplorerContext(extra ?? {});
+    setActiveChartInfo(id);
+  };
 
   const handleJumpToMeeting = (meeting: MeetingRecord) => {
     setSelectedMeetingId(meeting.id);
@@ -102,6 +138,7 @@ export default function App() {
                 channel={filters.channel}
                 theme={theme}
                 onSelectMeeting={handleJumpToMeeting}
+                onOpenInfo={handleOpenChartInfo}
               />
             )}
 
@@ -110,6 +147,7 @@ export default function App() {
                 meetings={filteredMeetings}
                 channel={filters.channel}
                 theme={theme}
+                onOpenInfo={handleOpenChartInfo}
               />
             )}
 
@@ -119,6 +157,7 @@ export default function App() {
                 loadingRaces={loadingRaces}
                 channel={filters.channel}
                 theme={theme}
+                onOpenInfo={handleOpenChartInfo}
               />
             )}
 
@@ -128,6 +167,7 @@ export default function App() {
                 seasonsSummary={seasonsSummary}
                 theme={theme}
                 onSelectMeeting={handleJumpToMeeting}
+                onOpenInfo={handleOpenChartInfo}
               />
             )}
 
@@ -139,6 +179,7 @@ export default function App() {
                 theme={theme}
                 selectedMeetingId={selectedMeetingId}
                 onSelectMeetingId={setSelectedMeetingId}
+                onOpenInfo={handleOpenChartInfo}
               />
             )}
           </>
@@ -175,6 +216,12 @@ export default function App() {
           setActiveTab('explorer');
           if (records[0]) setSelectedMeetingId(records[0].id);
         }}
+      />
+
+      <ChartInfoModal
+        infoId={activeChartInfo}
+        onClose={() => setActiveChartInfo(null)}
+        context={sliceContext}
       />
     </div>
   );

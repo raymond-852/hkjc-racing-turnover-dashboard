@@ -27,6 +27,8 @@ import {
 import { computeBehaviouralSignals } from '../../utils/insights';
 import { EChart, getChartThemeTokens } from '../charts/EChart';
 import { KpiCard } from '../charts/KpiCard';
+import { ChartInfoButton } from '../charts/ChartInfoModal';
+import type { ChartInfoId } from '../../data/chartInfo';
 
 interface ExecutiveOverviewProps {
   meetings: MeetingRecord[];
@@ -37,6 +39,7 @@ interface ExecutiveOverviewProps {
   channel: ChannelFilter;
   theme: ThemeMode;
   onSelectMeeting: (meeting: MeetingRecord) => void;
+  onOpenInfo: (id: ChartInfoId) => void;
 }
 
 export function ExecutiveOverview({
@@ -48,6 +51,7 @@ export function ExecutiveOverview({
   channel,
   theme,
   onSelectMeeting,
+  onOpenInfo,
 }: ExecutiveOverviewProps) {
   const tokens = getChartThemeTokens(theme);
 
@@ -384,6 +388,10 @@ export function ExecutiveOverview({
                 </p>
               </div>
             </div>
+            <ChartInfoButton
+              chartTitle="Automated Betting Behaviour Shift Signals"
+              onClick={() => onOpenInfo('executive_signals')}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -422,25 +430,37 @@ export function ExecutiveOverview({
       {/* Charts Row */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Season-over-Season Cumulative Turnover Pacing
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Tracks cumulative handle by meeting index (#1 to #136) to compare seasonal trajectory
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Season-over-Season Cumulative Turnover Pacing
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Tracks cumulative handle by meeting index (#1 to #136) to compare seasonal trajectory
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Season-over-Season Cumulative Turnover Pacing"
+              onClick={() => onOpenInfo('executive_pacing')}
+            />
           </div>
           <EChart option={pacingOption} theme={theme} height={330} />
         </div>
 
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-              Monthly Handle Composition &amp; Unit Liquidity (Avg / Race)
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Stacked channel breakdown (Local HK, Commingling, Simulcast, World Pool) vs. Avg Handle/Race
-            </p>
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Monthly Handle Composition &amp; Unit Liquidity (Avg / Race)
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Stacked channel breakdown (Local HK, Commingling, Simulcast, World Pool) vs. Avg Handle/Race
+              </p>
+            </div>
+            <ChartInfoButton
+              chartTitle="Monthly Handle Composition & Unit Liquidity"
+              onClick={() => onOpenInfo('executive_monthly')}
+            />
           </div>
           <EChart option={monthlyOption} theme={theme} height={330} />
         </div>
@@ -449,7 +469,7 @@ export function ExecutiveOverview({
       {/* Bottom Row: Official Season Summary + Standout Meetings */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5 xl:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
                 HKJC Season Macro Benchmarks (2023/24 – 2026/27 YTD)
@@ -458,6 +478,10 @@ export function ExecutiveOverview({
                 Official HKJC season totals reconciled across Local, Commingling &amp; Simulcast products
               </p>
             </div>
+            <ChartInfoButton
+              chartTitle="HKJC Season Macro Benchmarks"
+              onClick={() => onOpenInfo('executive_benchmarks')}
+            />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
