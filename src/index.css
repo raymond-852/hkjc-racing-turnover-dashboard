@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --hkjc-turf: #004B3E;
+    --hkjc-turf-light: #0D6E5E;
+    --hkjc-gold: #C8A24A;
+    --hkjc-gold-soft: #E5C878;
+    --surface-page: #F6F7F5;
+    --surface-card: #FFFFFF;
+    --surface-subtle: #EFF2EF;
+    --border-subtle: #DCE3DF;
+    --text-primary: #0F1F1C;
+    --text-secondary: #4B5E5A;
+  }
+
+  .dark {
+    --hkjc-turf: #10B981;
+    --hkjc-turf-light: #34D399;
+    --hkjc-gold: #E5B952;
+    --hkjc-gold-soft: #F3D179;
+    --surface-page: #0A1110;
+    --surface-card: #111C1A;
+    --surface-subtle: #182724;
+    --border-subtle: #243834;
+    --text-primary: #ECF3F1;
+    --text-secondary: #98ADA7;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined scrollbar for tables & drawers */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 112, 0.32);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 112, 0.55);
+}
