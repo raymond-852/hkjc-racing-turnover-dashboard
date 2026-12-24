@@ -4,7 +4,6 @@ import {
   BookOpenCheck,
   Database,
   ExternalLink,
-  GitBranch,
   Info,
   Target,
   X,
@@ -264,29 +263,6 @@ export function ChartInfoModal({ infoId, onClose, context }: ChartInfoModalProps
                   <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)] group-hover:text-[#004B3E] dark:group-hover:text-emerald-300" />
                 </a>
               ))}
-            </div>
-
-            {/* Compiled Dataset & ETL Audit Links */}
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-page)] p-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
-                <GitBranch className="h-3.5 w-3.5 text-[#C8A24A]" />
-                <span>Repository Data &amp; ETL Audit Trail (GitHub)</span>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {spec.repoSources.map((repo) => (
-                  <a
-                    key={repo.url}
-                    href={repo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-primary)] transition hover:border-[#004B3E] hover:text-[#004B3E] dark:hover:border-emerald-400 dark:hover:text-emerald-300"
-                  >
-                    <span>{repo.label}</span>
-                    <code className="text-[10px] text-[var(--text-secondary)]">{repo.path}</code>
-                    <ExternalLink className="h-3 w-3 opacity-70" />
-                  </a>
-                ))}
-              </div>
             </div>
           </section>
         </div>

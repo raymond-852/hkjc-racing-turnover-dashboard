@@ -23,12 +23,6 @@ export interface SourceLink {
   tag: 'Official HKJC' | 'Live API' | 'Gov / Stats';
 }
 
-export interface RepoLink {
-  label: string;
-  path: string;
-  url: string;
-}
-
 export interface ChartInfoSpec {
   id: ChartInfoId;
   lens: string;
@@ -39,11 +33,7 @@ export interface ChartInfoSpec {
   howToRead: string[];
   assumptions: string[];
   officialSources: SourceLink[];
-  repoSources: RepoLink[];
 }
-
-const REPO_BASE = 'https://github.com/raymond-852/hkjc-racing-turnover-dashboard/blob/main';
-const REPO_TREE = 'https://github.com/raymond-852/hkjc-racing-turnover-dashboard/tree/main';
 
 const SRC_ANNUAL_REPORTS: SourceLink = {
   label: 'HKJC Annual Reports & Financial Statements',
@@ -108,42 +98,6 @@ const SRC_IRD: SourceLink = {
   tag: 'Gov / Stats',
 };
 
-const REPO_BENCHMARKS: RepoLink = {
-  label: 'Verified Season Benchmarks JSON',
-  path: 'data/benchmarks/hkjc_verified_seasons.json',
-  url: `${REPO_BASE}/data/benchmarks/hkjc_verified_seasons.json`,
-};
-
-const REPO_SEASONS: RepoLink = {
-  label: 'Compiled Seasons Summary JSON',
-  path: 'public/data/seasons_summary.json',
-  url: `${REPO_BASE}/public/data/seasons_summary.json`,
-};
-
-const REPO_MEETINGS: RepoLink = {
-  label: 'Compiled Meetings Ledger JSON',
-  path: 'public/data/meetings.json',
-  url: `${REPO_BASE}/public/data/meetings.json`,
-};
-
-const REPO_RACES_DIR: RepoLink = {
-  label: 'Per-Season Race & 14-Pool JSON Bundles',
-  path: 'public/data/races_by_season/',
-  url: `${REPO_TREE}/public/data/races_by_season`,
-};
-
-const REPO_ETL: RepoLink = {
-  label: 'Reconciliation & Calibration ETL Script',
-  path: 'scripts/build_dataset.py',
-  url: `${REPO_BASE}/scripts/build_dataset.py`,
-};
-
-const REPO_COLLECTOR: RepoLink = {
-  label: 'Live HKJC GraphQL Collector Script',
-  path: 'scripts/fetch_hkjc_live.py',
-  url: `${REPO_BASE}/scripts/fetch_hkjc_live.py`,
-};
-
 export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
   executive_signals: {
     id: 'executive_signals',
@@ -164,7 +118,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'All four cards recompute dynamically whenever you change Season, Venue, Meeting Type, or Channel in the top filter bar.',
     ],
     officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_WORLD_POOL_STATS],
-    repoSources: [REPO_MEETINGS, REPO_RACES_DIR, REPO_ETL],
   },
 
   executive_pacing: {
@@ -186,7 +139,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Because 2025/26 expanded simulcast days (48 days vs. 37 in 2024/25), the total meeting index extends further when Simulcast is included.',
     ],
     officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_LOCAL_RESULTS],
-    repoSources: [REPO_BENCHMARKS, REPO_MEETINGS, REPO_ETL],
   },
 
   executive_monthly: {
@@ -208,7 +160,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Individual meeting dates follow authentic HKJC Wednesday (HV/ST Night) and weekend (ST Day) cadences plus major global simulcast months.',
     ],
     officialSources: [SRC_CORP_NEWS, SRC_WORLD_POOL_STATS, SRC_SIMULCAST],
-    repoSources: [REPO_MEETINGS, REPO_SEASONS, REPO_ETL],
   },
 
   executive_benchmarks: {
@@ -230,7 +181,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Macro table remains visible as a steady reference anchor regardless of granular venue/meeting-type filters.',
     ],
     officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_IRD],
-    repoSources: [REPO_BENCHMARKS, REPO_SEASONS],
   },
 
   pools_tier_evolution: {
@@ -252,7 +202,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Quartet and First 4 share a single merged liquidity pool (QTT_F4) and are deduplicated by mergedPoolId during live capture.',
     ],
     officialSources: [SRC_LIVE_BETTING, SRC_GRAPHQL, SRC_WORLD_POOL_STATS],
-    repoSources: [REPO_MEETINGS, REPO_COLLECTOR, REPO_ETL],
   },
 
   pools_momentum_matrix: {
@@ -274,7 +223,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Multi-leg pools (DBL, TBL, D-T, T-T, 6UP) and Challenges (JKC/TNC) are attributed across their constituent races in proportion to leg participation.',
     ],
     officialSources: [SRC_LIVE_BETTING, SRC_GRAPHQL, SRC_CORP_NEWS],
-    repoSources: [REPO_MEETINGS, REPO_ETL],
   },
 
   pools_jackpot_lift: {
@@ -294,7 +242,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Per-race averages divide pool volume by total races on those meetings so 8-race Happy Valley cards and 11-race Sha Tin marquee cards remain directly comparable.',
     ],
     officialSources: [SRC_LIVE_BETTING, SRC_CORP_NEWS, SRC_LOCAL_RESULTS],
-    repoSources: [REPO_MEETINGS, REPO_ETL],
   },
 
   races_horse_class: {
@@ -316,7 +263,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Historical per-race allocations are bottom-up reconciled so the sum across all classes equals exact verified seasonal totals.',
     ],
     officialSources: [SRC_LOCAL_RESULTS, SRC_SIMULCAST, SRC_GRAPHQL],
-    repoSources: [REPO_RACES_DIR, REPO_ETL, REPO_COLLECTOR],
   },
 
   races_field_elasticity: {
@@ -338,7 +284,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Small fields (<7 runners) are clamped into the lowest displayed bucket when present so outliers do not distort the elasticity curve.',
     ],
     officialSources: [SRC_LOCAL_RESULTS, SRC_LIVE_BETTING, SRC_GRAPHQL],
-    repoSources: [REPO_RACES_DIR, REPO_ETL],
   },
 
   races_sequence_momentum: {
@@ -359,7 +304,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Within-meeting ramp reflects authentic HKJC card programming (Class 5/Griffin openers early, Group/Cup features mid-late, competitive Class 2/3 handicaps closing the card).',
     ],
     officialSources: [SRC_LOCAL_RESULTS, SRC_LIVE_BETTING, SRC_GRAPHQL],
-    repoSources: [REPO_RACES_DIR, REPO_ETL],
   },
 
   races_surface_distance: {
@@ -380,7 +324,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Overseas dirt/synthetic simulcast races are grouped into the AWT row when Simulcast is included in the active venue filter.',
     ],
     officialSources: [SRC_LOCAL_RESULTS, SRC_SIMULCAST],
-    repoSources: [REPO_RACES_DIR, REPO_ETL],
   },
 
   commingle_divergence: {
@@ -401,7 +344,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Commingling partners span 70+ overseas wagering operators across 26+ jurisdictions worldwide.',
     ],
     officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_WORLD_POOL_STATS],
-    repoSources: [REPO_BENCHMARKS, REPO_SEASONS],
   },
 
   commingle_expansion: {
@@ -422,7 +364,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'World Pool race counts include both overseas World Pool fixtures and HK flagship G1 World Pool races.',
     ],
     officialSources: [SRC_WORLD_POOL_STATS, SRC_WORLD_POOL_FIXTURES, SRC_CORP_NEWS],
-    repoSources: [REPO_BENCHMARKS, REPO_SEASONS],
   },
 
   commingle_jurisdictions: {
@@ -442,7 +383,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Jurisdiction-level totals are calibrated from major HKJC simulcast calendar events and reconciled exactly to official annual Simulcast HK and World Pool totals.',
     ],
     officialSources: [SRC_WORLD_POOL_FIXTURES, SRC_SIMULCAST, SRC_WORLD_POOL_STATS],
-    repoSources: [REPO_MEETINGS, REPO_ETL],
   },
 
   explorer_race_profile: {
@@ -463,7 +403,6 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Custom uploaded CSV/JSON files that only supply meeting-level totals display their 14-pool mix directly in Level 3 without synthetic race rows.',
     ],
     officialSources: [SRC_LOCAL_RESULTS, SRC_LIVE_BETTING, SRC_GRAPHQL],
-    repoSources: [REPO_RACES_DIR, REPO_COLLECTOR],
   },
 
   explorer_pool_breakdown: {
@@ -485,6 +424,5 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Because HKJC GraphQL reports combined local+commingled closing pool totals on race days, live-captured channel splits use the season’s latest benchmark commingling ratio until official HKJC season-end figures are released.',
     ],
     officialSources: [SRC_LIVE_BETTING, SRC_GRAPHQL, SRC_LOCAL_RESULTS],
-    repoSources: [REPO_RACES_DIR, REPO_COLLECTOR, REPO_ETL],
   },
 };
