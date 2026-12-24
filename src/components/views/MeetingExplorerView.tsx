@@ -20,8 +20,8 @@ import {
   getChannelTurnover,
   provenanceLabel,
 } from '../../utils/format';
-import { EChart, getChartThemeTokens } from '../charts/EChart';
-import { ChartInfoButton } from '../charts/ChartInfoModal';
+import { getChartThemeTokens } from '../charts/EChart';
+import { ChartCard } from '../charts/ChartCard';
 import type { ChartInfoId } from '../../data/chartInfo';
 
 interface MeetingExplorerViewProps {
@@ -423,40 +423,34 @@ export function MeetingExplorerView({
             </div>
 
             {/* Level 2: Race-by-Race Profile */}
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-              <div className="mb-2 flex items-start justify-between gap-2">
-                <div>
-                  <h4 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                    Level 2 · Race-by-Race Turnover Profile
-                  </h4>
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Click any race bar or pill below to inspect its 14-pool wagering mix (Gold = selected; Purple = G1)
-                  </p>
-                </div>
-                <ChartInfoButton
-                  chartTitle="Level 2 Race-by-Race Turnover Profile"
-                  onClick={() =>
-                    onOpenInfo('explorer_race_profile', {
-                      meeting: activeMeeting,
-                      race: activeRace,
-                    })
-                  }
-                />
-              </div>
-
-              {activeRaces.length > 0 ? (
-                <>
-                  <EChart
-                    option={raceBarOption}
-                    theme={theme}
-                    height={210}
-                    onChartClick={(params) => {
-                      const idx = Number(params.dataIndex ?? -1);
-                      if (idx >= 0 && activeRaces[idx]) {
-                        setSelectedRaceNo(activeRaces[idx].raceNo);
-                      }
-                    }}
-                  />
+            <ChartCard
+              title="Level 2 · Race-by-Race Turnover Profile"
+              subtitle="Click any race bar or pill below to inspect its 14-pool wagering mix (Gold = selected; Purple = G1)"
+              headingLevel="h4"
+              option={raceBarOption}
+              theme={theme}
+              height={210}
+              onOpenInfo={() =>
+                onOpenInfo('explorer_race_profile', {
+                  meeting: activeMeeting,
+                  race: activeRace,
+                })
+              }
+              onChartClick={(params) => {
+                const idx = Number(params.dataIndex ?? -1);
+                if (idx >= 0 && activeRaces[idx]) {
+                  setSelectedRaceNo(activeRaces[idx].raceNo);
+                }
+              }}
+              emptyState={
+                activeRaces.length === 0 ? (
+                  <div className="rounded-xl bg-[var(--surface-page)] p-4 text-xs text-[var(--text-secondary)]">
+                    Race-level rows are not included for this custom uploaded meeting; Level 3 below displays its meeting-level 14-pool breakdown.
+                  </div>
+                ) : undefined
+              }
+              footer={
+                activeRaces.length > 0 ? (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {activeRaces.map((r) => (
                       <button
@@ -473,43 +467,33 @@ export function MeetingExplorerView({
                       </button>
                     ))}
                   </div>
-                </>
-              ) : (
-                <div className="rounded-xl bg-[var(--surface-page)] p-4 text-xs text-[var(--text-secondary)]">
-                  Race-level rows are not included for this custom uploaded meeting; Level 3 below displays its meeting-level 14-pool breakdown.
-                </div>
-              )}
-            </div>
+                ) : undefined
+              }
+            />
 
             {/* Level 3: Individual Race 14-Pool Breakdown */}
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-              <div className="mb-2 flex items-start justify-between gap-2">
-                <div>
-                  <h4 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                    {activeRace
-                      ? `Level 3 · Race ${activeRace.raceNo} (${activeRace.horseClass}) — 14-Pool Breakdown`
-                      : 'Level 3 · Meeting 14-Pool Breakdown'}
-                  </h4>
-                  {activeRace && (
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      {activeRace.surface} · {activeRace.distance}m · {activeRace.fieldSize} runners ·
-                      Handle {formatHKD(activeRace.totalTurnover)} (CM{' '}
-                      {formatPct(activeRace.commingleTurnover / Math.max(1, activeRace.totalTurnover))})
-                    </p>
-                  )}
-                </div>
-                <ChartInfoButton
-                  chartTitle="Level 3 Race 14-Pool Breakdown"
-                  onClick={() =>
-                    onOpenInfo('explorer_pool_breakdown', {
-                      meeting: activeMeeting,
-                      race: activeRace,
-                    })
-                  }
-                />
-              </div>
-              <EChart option={poolDrillOption} theme={theme} height={310} />
-            </div>
+            <ChartCard
+              title={
+                activeRace
+                  ? `Level 3 · Race ${activeRace.raceNo} (${activeRace.horseClass}) — 14-Pool Breakdown`
+                  : 'Level 3 · Meeting 14-Pool Breakdown'
+              }
+              subtitle={
+                activeRace
+                  ? `${activeRace.surface} · ${activeRace.distance}m · ${activeRace.fieldSize} runners · Handle ${formatHKD(activeRace.totalTurnover)} (CM ${formatPct(activeRace.commingleTurnover / Math.max(1, activeRace.totalTurnover))})`
+                  : undefined
+              }
+              headingLevel="h4"
+              option={poolDrillOption}
+              theme={theme}
+              height={310}
+              onOpenInfo={() =>
+                onOpenInfo('explorer_pool_breakdown', {
+                  meeting: activeMeeting,
+                  race: activeRace,
+                })
+              }
+            />
           </>
         ) : (
           <div className="flex h-64 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-sm text-[var(--text-secondary)]">

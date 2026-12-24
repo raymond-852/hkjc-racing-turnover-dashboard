@@ -25,7 +25,8 @@ import {
   provenanceLabel,
 } from '../../utils/format';
 import { computeBehaviouralSignals } from '../../utils/insights';
-import { EChart, getChartThemeTokens } from '../charts/EChart';
+import { getChartThemeTokens } from '../charts/EChart';
+import { ChartCard } from '../charts/ChartCard';
 import { KpiCard } from '../charts/KpiCard';
 import { ChartInfoButton } from '../charts/ChartInfoModal';
 import type { ChartInfoId } from '../../data/chartInfo';
@@ -429,41 +430,25 @@ export function ExecutiveOverview({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Season-over-Season Cumulative Turnover Pacing
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Tracks cumulative handle by meeting index (#1 to #136) to compare seasonal trajectory
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Season-over-Season Cumulative Turnover Pacing"
-              onClick={() => onOpenInfo('executive_pacing')}
-            />
-          </div>
-          <EChart option={pacingOption} theme={theme} height={330} />
-        </div>
+        <ChartCard
+          title="Season-over-Season Cumulative Turnover Pacing"
+          subtitle="Tracks cumulative handle by meeting index (#1 to #136) to compare seasonal trajectory"
+          option={pacingOption}
+          theme={theme}
+          height={330}
+          zoomMode="x"
+          onOpenInfo={() => onOpenInfo('executive_pacing')}
+        />
 
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Monthly Handle Composition &amp; Unit Liquidity (Avg / Race)
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Stacked channel breakdown (Local HK, Commingling, Simulcast, World Pool) vs. Avg Handle/Race
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Monthly Handle Composition & Unit Liquidity"
-              onClick={() => onOpenInfo('executive_monthly')}
-            />
-          </div>
-          <EChart option={monthlyOption} theme={theme} height={330} />
-        </div>
+        <ChartCard
+          title="Monthly Handle Composition & Unit Liquidity (Avg / Race)"
+          subtitle="Stacked channel breakdown (Local HK, Commingling, Simulcast, World Pool) vs. Avg Handle/Race"
+          option={monthlyOption}
+          theme={theme}
+          height={330}
+          zoomMode="x"
+          onOpenInfo={() => onOpenInfo('executive_monthly')}
+        />
       </div>
 
       {/* Bottom Row: Official Season Summary + Standout Meetings */}

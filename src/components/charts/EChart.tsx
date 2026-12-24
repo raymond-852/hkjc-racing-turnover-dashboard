@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import * as echarts from 'echarts';
 import type { EChartsOption } from 'echarts';
 import type { ThemeMode } from '../../hooks/useTheme';
@@ -9,6 +9,7 @@ interface EChartProps {
   height?: number | string;
   className?: string;
   onChartClick?: (params: Record<string, unknown>) => void;
+  chartRef?: MutableRefObject<echarts.ECharts | null>;
 }
 
 export function EChart({
@@ -17,6 +18,7 @@ export function EChart({
   height = 340,
   className = '',
   onChartClick,
+  chartRef,
 }: EChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<echarts.ECharts | null>(null);
@@ -27,6 +29,7 @@ export function EChart({
 
     const chart = echarts.init(el, undefined, { renderer: 'canvas' });
     instanceRef.current = chart;
+    if (chartRef) chartRef.current = chart;
 
     const ro = new ResizeObserver(() => {
       chart.resize();
@@ -37,8 +40,9 @@ export function EChart({
       ro.disconnect();
       chart.dispose();
       instanceRef.current = null;
+      if (chartRef) chartRef.current = null;
     };
-  }, []);
+  }, [chartRef]);
 
   useEffect(() => {
     const chart = instanceRef.current;

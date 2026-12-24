@@ -99,9 +99,10 @@ export function ChartInfoModal({ infoId, onClose, context }: ChartInfoModalProps
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-5"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-5"
       role="dialog"
       aria-modal="true"
+      data-chart-info="true"
       aria-labelledby="chart-info-modal-title"
       onClick={onClose}
     >

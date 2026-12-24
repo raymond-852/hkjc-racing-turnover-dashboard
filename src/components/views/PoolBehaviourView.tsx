@@ -20,9 +20,9 @@ import {
   formatPct,
   getChannelScale,
 } from '../../utils/format';
-import { EChart, getChartThemeTokens } from '../charts/EChart';
+import { getChartThemeTokens } from '../charts/EChart';
+import { ChartCard } from '../charts/ChartCard';
 import { KpiCard } from '../charts/KpiCard';
-import { ChartInfoButton } from '../charts/ChartInfoModal';
 import type { ChartInfoId } from '../../data/chartInfo';
 
 interface PoolBehaviourViewProps {
@@ -375,41 +375,24 @@ export function PoolBehaviourView({ meetings, channel, theme, onOpenInfo }: Pool
 
       {/* Tier Trend & Quadrant Row */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Behavioural Tier Share Evolution (100% Mix)
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Tracks structural rebalancing across Straight, Pair, Single-Race Exotic, and Multi-Leg tiers
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Behavioural Tier Share Evolution"
-              onClick={() => onOpenInfo('pools_tier_evolution')}
-            />
-          </div>
-          <EChart option={tierTrendOption} theme={theme} height={320} />
-        </div>
+        <ChartCard
+          title="Behavioural Tier Share Evolution (100% Mix)"
+          subtitle="Tracks structural rebalancing across Straight, Pair, Single-Race Exotic, and Multi-Leg tiers"
+          option={tierTrendOption}
+          theme={theme}
+          height={320}
+          onOpenInfo={() => onOpenInfo('pools_tier_evolution')}
+        />
 
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Pool Momentum Matrix (Share % vs. Share Shift in bps)
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Upper-right = core growth engines; upper-left = fast-rising niche exotics (e.g. Forecast, QTT/F4)
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Pool Momentum Matrix"
-              onClick={() => onOpenInfo('pools_momentum_matrix')}
-            />
-          </div>
-          <EChart option={bubbleOption} theme={theme} height={320} />
-        </div>
+        <ChartCard
+          title="Pool Momentum Matrix (Share % vs. Share Shift in bps)"
+          subtitle="Upper-right = core growth engines; upper-left = fast-rising niche exotics (e.g. Forecast, QTT/F4)"
+          option={bubbleOption}
+          theme={theme}
+          height={320}
+          zoomMode="xy"
+          onOpenInfo={() => onOpenInfo('pools_momentum_matrix')}
+        />
       </div>
 
       {/* Interactive Two-Level Tier -> Individual Pool Table + Jackpot Lift */}
@@ -513,23 +496,15 @@ export function PoolBehaviourView({ meetings, channel, theme, onOpenInfo }: Pool
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5 xl:col-span-4">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Jackpot &amp; Marquee Snowball Lift
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Per-race exotic handle spike on Marquee / Jackpot cards vs. Regular cards
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Jackpot & Marquee Snowball Lift"
-              onClick={() => onOpenInfo('pools_jackpot_lift')}
-            />
-          </div>
-          <EChart option={jackpotOption} theme={theme} height={340} />
-        </div>
+        <ChartCard
+          title="Jackpot & Marquee Snowball Lift"
+          subtitle="Per-race exotic handle spike on Marquee / Jackpot cards vs. Regular cards"
+          option={jackpotOption}
+          theme={theme}
+          height={340}
+          className="xl:col-span-4"
+          onOpenInfo={() => onOpenInfo('pools_jackpot_lift')}
+        />
       </div>
     </div>
   );

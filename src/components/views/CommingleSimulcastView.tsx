@@ -4,9 +4,9 @@ import { Globe, Landmark, Radio, Trophy } from 'lucide-react';
 import type { MeetingRecord, SeasonSummary } from '../../types/racing';
 import type { ThemeMode } from '../../hooks/useTheme';
 import { formatHKD, formatHKDShort, formatPct } from '../../utils/format';
-import { EChart, getChartThemeTokens } from '../charts/EChart';
+import { getChartThemeTokens } from '../charts/EChart';
+import { ChartCard } from '../charts/ChartCard';
 import { KpiCard } from '../charts/KpiCard';
-import { ChartInfoButton } from '../charts/ChartInfoModal';
 import type { ChartInfoId } from '../../data/chartInfo';
 
 interface CommingleSimulcastViewProps {
@@ -301,67 +301,42 @@ export function CommingleSimulcastView({
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Structural Divergence: Local HK vs. Commingling &amp; Simulcast
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Official HKJC macro trend showing flat domestic handle offset by surging global commingling &amp; simulcasts
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Structural Divergence: Local HK vs. Commingling & Simulcast"
-              onClick={() => onOpenInfo('commingle_divergence')}
-            />
-          </div>
-          <EChart option={divergenceOption} theme={theme} height={330} />
-        </div>
+        <ChartCard
+          title="Structural Divergence: Local HK vs. Commingling & Simulcast"
+          subtitle="Official HKJC macro trend showing flat domestic handle offset by surging global commingling & simulcasts"
+          option={divergenceOption}
+          theme={theme}
+          height={330}
+          onOpenInfo={() => onOpenInfo('commingle_divergence')}
+        />
 
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Simulcast &amp; World Pool Calendar Expansion vs. Unit Handle
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Tracks race-count scaling (368 → 492 simulcast races) alongside average handle per simulcast race
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Simulcast & World Pool Calendar Expansion"
-              onClick={() => onOpenInfo('commingle_expansion')}
-            />
-          </div>
-          <EChart option={expansionOption} theme={theme} height={330} />
-        </div>
+        <ChartCard
+          title="Simulcast & World Pool Calendar Expansion vs. Unit Handle"
+          subtitle="Tracks race-count scaling (368 → 492 simulcast races) alongside average handle per simulcast race"
+          option={expansionOption}
+          theme={theme}
+          height={330}
+          onOpenInfo={() => onOpenInfo('commingle_expansion')}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5 xl:col-span-5">
-          <div className="mb-2 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Simulcast Turnover by Host Jurisdiction
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Overseas simulcast volume split between HK outbound bets and World Pool commingling
-              </p>
-            </div>
-            <ChartInfoButton
-              chartTitle="Simulcast Turnover by Host Jurisdiction"
-              onClick={() => onOpenInfo('commingle_jurisdictions')}
-            />
-          </div>
-          {stats.jurisdictions.length > 0 ? (
-            <EChart option={jurisdictionOption} theme={theme} height={320} />
-          ) : (
-            <div className="flex h-64 items-center justify-center text-xs text-[var(--text-secondary)]">
-              Select “All Venues” or “Overseas Simulcast” in the top filter bar to view host jurisdictions.
-            </div>
-          )}
-        </div>
+        <ChartCard
+          title="Simulcast Turnover by Host Jurisdiction"
+          subtitle="Overseas simulcast volume split between HK outbound bets and World Pool commingling"
+          option={jurisdictionOption}
+          theme={theme}
+          height={320}
+          className="xl:col-span-5"
+          onOpenInfo={() => onOpenInfo('commingle_jurisdictions')}
+          emptyState={
+            stats.jurisdictions.length === 0 ? (
+              <div className="flex h-64 items-center justify-center text-xs text-[var(--text-secondary)]">
+                Select “All Venues” or “Overseas Simulcast” in the top filter bar to view host jurisdictions.
+              </div>
+            ) : undefined
+          }
+        />
 
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:p-5 xl:col-span-7">
           <div className="mb-3">
