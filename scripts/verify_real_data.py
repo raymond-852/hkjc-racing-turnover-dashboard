@@ -56,6 +56,14 @@ def main() -> int:
                 errors.append(
                     f"Season {label}: 4-channel sum {part_sum:.3f}B deviates from total {tot:.3f}B by {diff:.3f}B"
                 )
+        day_d = s.get("irdDayDutyM")
+        night_d = s.get("irdNightDutyM")
+        tot_d = s.get("irdBettingDutyM")
+        if day_d is not None and night_d is not None and tot_d is not None:
+            if abs((float(day_d) + float(night_d)) - float(tot_d)) > 1.0:
+                errors.append(
+                    f"Season {label}: IRD Day ({day_d}) + Night ({night_d}) != Total Duty ({tot_d})"
+                )
 
     for wp in data.get("topWorldPoolRaces") or []:
         if not wp.get("sourceUrl") or float(wp.get("turnoverM", 0)) <= 0:

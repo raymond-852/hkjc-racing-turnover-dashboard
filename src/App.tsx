@@ -10,6 +10,7 @@ import { RealFilterBar } from './components/layout/RealFilterBar';
 import { MethodologyDrawer } from './components/layout/MethodologyDrawer';
 import { ChartInfoModal } from './components/charts/ChartInfoModal';
 import { ChannelShiftView } from './components/views/ChannelShiftView';
+import { RacingOperationsView } from './components/views/RacingOperationsView';
 import { CommingleWorldPoolView } from './components/views/CommingleWorldPoolView';
 import { AttendanceDutyView } from './components/views/AttendanceDutyView';
 import { MarqueeRecordsView } from './components/views/MarqueeRecordsView';
@@ -100,6 +101,24 @@ export default function App() {
               <ChannelShiftView
                 seasons={filteredSeasons}
                 allSeasons={dataset.seasons}
+                events={dataset.events}
+                regimes={dataset.regimes}
+                showEvents={showEvents}
+                enabledCategories={enabledCategories}
+                onToggleCategory={handleToggleCategory}
+                highlightedEventId={highlightedEventId}
+                onSelectEvent={setHighlightedEventId}
+                theme={theme}
+                onOpenInfo={setActiveChartInfo}
+              />
+            )}
+
+            {activeTab === 'operations' && (
+              <RacingOperationsView
+                seasons={filteredSeasons}
+                allSeasons={dataset.seasons}
+                venueProfiles={dataset.venueProfiles}
+                raceClassHierarchy={dataset.raceClassHierarchy}
                 events={dataset.events}
                 regimes={dataset.regimes}
                 showEvents={showEvents}

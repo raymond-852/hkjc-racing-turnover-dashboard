@@ -193,8 +193,11 @@ export function buildRegimeMarkArea(
         label: {
           show: true,
           position: 'insideBottom',
-          distance: 6,
-          color: isDark ? 'rgba(251, 113, 133, 0.85)' : 'rgba(190, 18, 60, 0.78)',
+          distance: 5,
+          color: isDark ? '#FDA4AF' : '#BE123C',
+          backgroundColor: isDark ? 'rgba(17, 28, 26, 0.88)' : 'rgba(255, 255, 255, 0.9)',
+          borderRadius: 4,
+          padding: [1, 5],
           fontSize: 9.5,
           fontWeight: 700,
         },

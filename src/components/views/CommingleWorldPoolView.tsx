@@ -149,7 +149,7 @@ export function CommingleWorldPoolView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 54, top: showEvents ? 82 : 58, bottom: 30 },
+      grid: { left: 54, right: 54, top: showEvents ? 92 : 58, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -160,6 +160,7 @@ export function CommingleWorldPoolView({
         {
           type: 'value',
           name: 'Commingling (HK$B)',
+          nameGap: showEvents ? 28 : 15,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
           splitLine: { lineStyle: { color: tokens.splitLine } },
           axisLabel: { color: tokens.textMuted, fontSize: 11, formatter: '{value}B' },
@@ -167,6 +168,7 @@ export function CommingleWorldPoolView({
         {
           type: 'value',
           name: 'Share of Local (%)',
+          nameGap: showEvents ? 28 : 15,
           min: 12,
           max: 32,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
@@ -219,7 +221,7 @@ export function CommingleWorldPoolView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 52, right: 54, top: showEvents ? 82 : 62, bottom: 30 },
+      grid: { left: 52, right: 54, top: showEvents ? 92 : 62, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -230,6 +232,7 @@ export function CommingleWorldPoolView({
         {
           type: 'value',
           name: 'Official Race Count',
+          nameGap: showEvents ? 28 : 15,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
           splitLine: { lineStyle: { color: tokens.splitLine } },
           axisLabel: { color: tokens.textMuted, fontSize: 11 },
@@ -237,6 +240,7 @@ export function CommingleWorldPoolView({
         {
           type: 'value',
           name: 'Avg / Sim Race (M)',
+          nameGap: showEvents ? 28 : 15,
           min: 20,
           max: 46,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },

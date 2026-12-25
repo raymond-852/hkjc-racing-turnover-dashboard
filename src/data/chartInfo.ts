@@ -3,6 +3,11 @@ export type ChartInfoId =
   | 'channels_trajectory'
   | 'channels_mix_divergence'
   | 'channels_ledger'
+  | 'ops_supply_yield'
+  | 'ops_day_night_shift'
+  | 'ops_venue_structure'
+  | 'ops_class_hierarchy'
+  | 'ops_ledger'
   | 'commingle_share_growth'
   | 'commingle_simulcast_scaling'
   | 'commingle_world_pool_records'
@@ -143,6 +148,95 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Minor HK$0.01B–0.1B differences between headline totals and 1-decimal sub-channel sums in earlier seasons (e.g., 2020/21–2022/23) reflect HKJC’s published rounding precision.',
     ],
     officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL, SRC_IRD],
+  },
+
+  ops_supply_yield: {
+    id: 'ops_supply_yield',
+    lens: 'Racing Operations & Supply',
+    title: 'Total Race Supply (Local + Simulcast) vs. Avg Handle per Local Race',
+    provenanceBadge: '100% Verified HKJC Operational Data',
+    objective:
+      'Tests whether adding more races per meeting (local races grew 831 → 865 inside the fixed 88-meeting cap) and expanding overseas simulcast races (299 → 492) diluted or sustained wagering yield per local race.',
+    howToRead: [
+      'Stacked bars (left axis) split total wagering races offered each season into Local HK races (Turf Green) and Overseas Simulcast races (Blue).',
+      'Gold line (right axis, HK$M) plots Local Racing Turnover ÷ Local Races Run — showing whether per-race local liquidity held firm around HK$147M–HK$155M despite expanding total race inventory from 1,134 to 1,357 (+19.7%).',
+    ],
+    assumptions: [
+      'Plotted for 2022/23–2025/26 where HKJC published exact annual counts for both local races run (835, 831, 847, 865) and simulcast races (299, 368, 393, 492).',
+      'Local Racing Turnover includes both HK customers and inbound commingling on HK races.',
+    ],
+    officialSources: [SRC_HKJC_NEWS, SRC_LOCAL_RESULTS],
+  },
+
+  ops_day_night_shift: {
+    id: 'ops_day_night_shift',
+    lens: 'Racing Operations & Supply',
+    title: 'Day vs. Night Meetings Wagering Shift (HK IRD Schedule 11)',
+    provenanceBadge: '100% Verified HK IRD Government Data',
+    objective:
+      'Measures the real multi-year behavioural shift between Day Meetings (predominantly weekend Sha Tin cards) and Night Meetings (predominantly Wednesday Happy Valley & Sha Tin Night cards) using audited HKSAR Government betting duty receipts.',
+    howToRead: [
+      'Stacked bars (left axis, HK$B) split official HK IRD Horse Race Betting Duty into Day Meetings (Turf Green) and Night Meetings (Gold).',
+      'Rose line (right axis, %) tracks Night Meetings’ share of total domestic betting duty — climbing steadily from 41.4% (FY18/19) to 46.5% (FY23/24) and 45.9% (FY24/25).',
+    ],
+    assumptions: [
+      'HK IRD Schedule 11 reports domestic dutiable Net Stake Receipts and Betting Duty split by Day vs. Night Meetings on the HKSAR fiscal year (Apr–Mar); FY19/20 (not transcribed) and FY25/26 (pending publication) are omitted cleanly.',
+      'Because overseas inbound commingling is 0% duty-exempt, this split specifically isolates domestic Hong Kong customer behaviour across Day vs. Night fixtures.',
+    ],
+    officialSources: [SRC_IRD, SRC_HKJC_ANNUAL],
+  },
+
+  ops_venue_structure: {
+    id: 'ops_venue_structure',
+    lens: 'Racing Operations & Supply',
+    title: 'Sha Tin vs. Happy Valley Operational Capacity & Fixture Architecture',
+    provenanceBadge: '100% Verified HKJC Track Specifications',
+    objective:
+      'Compares the operational supply characteristics of Hong Kong’s two racecourses — fixture share of the 88-meeting statutory cap, Day vs. Night role, surface options (Turf vs. AWT), and starter gate limits — explaining why each track drives distinct wagering dynamics.',
+    howToRead: [
+      'Sha Tin (46–49 meetings/season) runs larger 10–11 race Day cards with up to 14 Turf starters and hosts all 12 Hong Kong Group 1s.',
+      'Happy Valley (39–42 meetings/season) runs tighter 8–9 race Night cards capped at 12 starters, anchoring mid-week urban tourism and Night wagering growth.',
+    ],
+    assumptions: [
+      'HKJC does not publish annual seasonal HK$ turnover separately for Sha Tin vs. Happy Valley; official fixture allocations, track capacities, and IRD Day/Night splits are presented without synthetic venue dollar splits.',
+    ],
+    officialSources: [SRC_LOCAL_RESULTS, SRC_HKJC_NEWS],
+  },
+
+  ops_class_hierarchy: {
+    id: 'ops_class_hierarchy',
+    lens: 'Racing Operations & Supply',
+    title: 'HKJC Official Horse Race Class & Pattern Prize Structure (2024/25 – 2025/26)',
+    provenanceBadge: '100% Verified Official HKJC Schedule',
+    objective:
+      'Documents HKJC’s official nine-tier race grading pyramid — from elite Group 1 championships down to Class 5 handicaps and Griffin juvenile races — showing official rating bands and 2025/26 prize-money tiers that structure the 865-race seasonal calendar.',
+    howToRead: [
+      'Bars compare official 2025/26 purse levels (HK$M, log/tiered view) across Pattern races (Group 1–3) and Domestic Handicap Classes (Class 1–5 + Griffin).',
+      'Classes 3 and 4 form the core volume backbone of HKJC’s 830–865 annual local races, maintaining an industry-leading average field size of ~12.0–12.2 starters per race.',
+    ],
+    assumptions: [
+      'Group 1 races range from HK$13M to HK$40M (HK Cup HK$40M, HK Mile HK$36M, QEII Cup HK$30M); chart plots flagship top-end purse alongside Class 1–3 distance premiums (1600m–2400m vs. ≤1400m).',
+      'Per-class seasonal HK$ wagering turnover is not published by HKJC; upload your own race-level CSV in Custom Raw Data Lab to plot turnover by horseClass.',
+    ],
+    officialSources: [SRC_LOCAL_RESULTS, SRC_HKJC_NEWS],
+  },
+
+  ops_ledger: {
+    id: 'ops_ledger',
+    lens: 'Racing Operations & Supply',
+    title: 'Verified Operational Supply & Unit Wagering Yield Ledger',
+    provenanceBadge: '100% Verified HKJC + HK IRD Data',
+    objective:
+      'Unifies all official operational supply counts (Local Meetings, Local Races, Races/Meeting, Simulcast Days & Races) with real unit-yield metrics (Avg Local Handle / Meeting, Avg Local Handle / Race) and IRD Day vs. Night Duty shares.',
+    howToRead: [
+      'Avg Local Handle / Meeting = (Local HK + Local Commingling) ÷ 88 Local Meetings.',
+      'Avg Local Handle / Race = (Local HK + Local Commingling) ÷ Official Local Races Run.',
+      'N/A denotes older seasons where HKJC or IRD did not publish that granular count.',
+    ],
+    assumptions: [
+      'Zero values are estimated or interpolated; every denominator and numerator comes directly from official HKJC or HK IRD disclosures.',
+    ],
+    officialSources: [SRC_HKJC_NEWS, SRC_IRD, SRC_LOCAL_RESULTS],
   },
 
   commingle_share_growth: {

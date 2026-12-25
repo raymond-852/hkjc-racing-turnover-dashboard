@@ -12,12 +12,17 @@ export interface VerifiedSeasonRecord {
   simulcastHkTurnoverB: number | null;
   simulcastWorldPoolTurnoverB: number | null;
   localMeetings: number;
+  localRaces: number | null;
   simulcastDays: number | null;
   simulcastRaces: number | null;
   worldPoolRaces: number | null;
   attendance: number | null;
   touristAttendance: number | null;
   irdBettingDutyM: number | null;
+  irdDayNetStakeM: number | null;
+  irdNightNetStakeM: number | null;
+  irdDayDutyM: number | null;
+  irdNightDutyM: number | null;
   irdNote: string;
   sourceNote: string;
   sourceUrl: string;
@@ -75,7 +80,31 @@ export interface VerifiedMarqueeRaceday {
 
 export type EventCategory = 'policy' | 'shock' | 'weather' | 'product';
 
-export type EventAffectedTab = 'channels' | 'commingle' | 'attendance_duty';
+export type EventAffectedTab = 'channels' | 'operations' | 'commingle' | 'attendance_duty';
+
+export interface VenueOperationalProfile {
+  code: 'ST' | 'HV';
+  name: string;
+  typicalMeetingsRange: string;
+  primaryFormat: string;
+  surfaces: string;
+  maxFieldSize: string;
+  cardSize: string;
+  roleInWagering: string;
+  sourceUrl: string;
+}
+
+export interface RaceClassTier {
+  tier: string;
+  category: 'Pattern' | 'Handicap' | 'Juvenile';
+  ratingBand: string;
+  racesPerSeason: string;
+  prizeSprintM: number;
+  prizeMiddleM: number;
+  prizeLabel: string;
+  notes: string;
+  sourceUrl: string;
+}
 
 export interface HistoricalRegime {
   id: string;
@@ -113,11 +142,19 @@ export interface HkjcRealDataset {
   worldPoolGlobalMilestones: WorldPoolMilestone[];
   topWorldPoolRaces: TopWorldPoolRace[];
   marqueeRacedays: VerifiedMarqueeRaceday[];
+  venueProfiles: VenueOperationalProfile[];
+  raceClassHierarchy: RaceClassTier[];
   regimes: HistoricalRegime[];
   events: HistoricalEvent[];
 }
 
-export type RealDashboardTab = 'channels' | 'commingle' | 'attendance_duty' | 'marquee' | 'custom_lab';
+export type RealDashboardTab =
+  | 'channels'
+  | 'operations'
+  | 'commingle'
+  | 'attendance_duty'
+  | 'marquee'
+  | 'custom_lab';
 
 export type SeasonWindowFilter = 'ALL_8' | 'POST_COVID_4' | 'RECENT_3';
 
@@ -176,6 +213,8 @@ export interface CustomRawRow {
   date: string;
   season: string;
   venue: string;
+  slot: string;
+  surface: string;
   raceNo: number | null;
   horseClass: string;
   eventName: string;

@@ -186,7 +186,7 @@ export function ChannelShiftView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 52, top: showEvents ? 82 : 58, bottom: 30 },
+      grid: { left: 54, right: 52, top: showEvents ? 92 : 58, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -197,6 +197,7 @@ export function ChannelShiftView({
         {
           type: 'value',
           name: 'Total (HK$B)',
+          nameGap: showEvents ? 28 : 15,
           min: 100,
           max: 155,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
@@ -206,6 +207,7 @@ export function ChannelShiftView({
         {
           type: 'value',
           name: 'YoY %',
+          nameGap: showEvents ? 28 : 15,
           min: -10,
           max: 15,
           interval: 5,
@@ -272,7 +274,7 @@ export function ChannelShiftView({
         valueFormatter: (v) => (v == null ? 'N/A (unpublished)' : `HK$${Number(v).toFixed(2)}B`),
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 24, top: showEvents ? 82 : 58, bottom: 30 },
+      grid: { left: 54, right: 24, top: showEvents ? 92 : 58, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -282,6 +284,7 @@ export function ChannelShiftView({
       yAxis: {
         type: 'value',
         name: 'Turnover (HK$B)',
+        nameGap: showEvents ? 28 : 15,
         nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
         splitLine: { lineStyle: { color: tokens.splitLine } },
         axisLabel: { color: tokens.textMuted, fontSize: 11, formatter: '{value}B' },

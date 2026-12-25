@@ -131,7 +131,7 @@ export function AttendanceDutyView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 58, top: showEvents ? 82 : 62, bottom: 30 },
+      grid: { left: 54, right: 58, top: showEvents ? 92 : 62, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -142,6 +142,7 @@ export function AttendanceDutyView({
         {
           type: 'value',
           name: 'Attendance (M)',
+          nameGap: showEvents ? 28 : 15,
           min: 0.8,
           max: 2.0,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
@@ -151,6 +152,7 @@ export function AttendanceDutyView({
         {
           type: 'value',
           name: 'Local HK / Head',
+          nameGap: showEvents ? 28 : 15,
           min: 40,
           max: 95,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
@@ -202,7 +204,7 @@ export function AttendanceDutyView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 56, top: showEvents ? 82 : 62, bottom: 30 },
+      grid: { left: 54, right: 56, top: showEvents ? 92 : 62, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -213,6 +215,7 @@ export function AttendanceDutyView({
         {
           type: 'value',
           name: 'IRD Duty (HK$B)',
+          nameGap: showEvents ? 28 : 15,
           min: 11,
           max: 15,
           interval: 1,
@@ -223,6 +226,7 @@ export function AttendanceDutyView({
         {
           type: 'value',
           name: 'Duty / Handle (%)',
+          nameGap: showEvents ? 28 : 15,
           min: 8.5,
           max: 11,
           nameTextStyle: { color: tokens.textMuted, fontSize: 11 },

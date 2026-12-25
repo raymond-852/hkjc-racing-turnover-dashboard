@@ -14,6 +14,7 @@ interface RealFilterBarProps {
 
 const TABS: { id: RealDashboardTab; label: string; shortLabel: string; badge?: string }[] = [
   { id: 'channels', label: '8-Season Channel Shift', shortLabel: 'Channels' },
+  { id: 'operations', label: 'Racing Operations', shortLabel: 'Operations' },
   { id: 'commingle', label: 'Commingling & World Pool', shortLabel: 'Commingle' },
   { id: 'attendance_duty', label: 'Attendance & IRD Duty', shortLabel: 'Duty & Crowds' },
   { id: 'marquee', label: 'Verified Marquee Days', shortLabel: 'Marquee' },
@@ -31,7 +32,10 @@ export function RealFilterBar({
   onToggleEvents,
 }: RealFilterBarProps) {
   const supportsEventOverlays =
-    activeTab === 'channels' || activeTab === 'commingle' || activeTab === 'attendance_duty';
+    activeTab === 'channels' ||
+    activeTab === 'operations' ||
+    activeTab === 'commingle' ||
+    activeTab === 'attendance_duty';
   return (
     <div className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/95 backdrop-blur-md">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6">

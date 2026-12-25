@@ -81,6 +81,8 @@ export function downloadCustomLabTemplateCsv(): void {
     'date',
     'season',
     'venue',
+    'slot',
+    'surface',
     'raceNo',
     'horseClass',
     'eventName',
@@ -91,8 +93,9 @@ export function downloadCustomLabTemplateCsv(): void {
   ].join(',');
 
   const sampleRows = [
-    '2026-12-27,2026/27,ST,1,Class 4,"Sha Tin Race 1 (Sample Row — Replace With Your Real Data)",112500000,81000000,31500000,21000000,15500000,23500000,18500000,4500000,8200000,6100000,10200000,5000000,0,0,0,0,0',
-    '2026-12-27,2026/27,ST,7,Group 3,"Sha Tin Race 7 (Sample Row — Replace With Your Real Data)",186400000,124000000,62400000,39000000,27000000,34000000,26400000,8500000,14200000,10300000,17500000,9500000,0,0,0,0,0',
+    '2026-12-27,2026/27,ST,Day,Turf,1,Class 4,"Sha Tin Day Race 1 (Sample Row — Replace With Your Real Data)",112500000,81000000,31500000,21000000,15500000,23500000,18500000,4500000,8200000,6100000,10200000,5000000,0,0,0,0,0',
+    '2026-12-27,2026/27,ST,Day,Turf,7,Group 3,"Sha Tin Day Race 7 (Sample Row — Replace With Your Real Data)",186400000,124000000,62400000,39000000,27000000,34000000,26400000,8500000,14200000,10300000,17500000,9500000,0,0,0,0,0',
+    '2026-12-30,2026/27,HV,Night,Turf,6,Class 3,"Happy Valley Night Race 6 (Sample Row — Replace With Your Real Data)",138200000,99500000,38700000,25500000,19200000,29500000,23500000,5800000,10100000,7400000,11400000,5800000,0,0,0,0,0',
   ];
 
   triggerDownload([headers, ...sampleRows].join('\n'), 'hkjc-custom-raw-data-template.csv');
@@ -191,7 +194,9 @@ export function parseCustomRawFile(content: string, filename: string): CustomRaw
       id: String(raw.id || `ROW_${idx + 1}`),
       date: String(raw.date || `Row ${idx + 1}`),
       season: String(raw.season || 'Custom'),
-      venue: String(raw.venue || 'ST'),
+      venue: String(raw.venue || 'ST').toUpperCase(),
+      slot: String(raw.slot || (String(raw.venue || '').toUpperCase() === 'HV' ? 'Night' : 'Day')),
+      surface: String(raw.surface || 'Turf'),
       raceNo: parseOptionalNumber(raw.raceNo),
       horseClass: String(raw.horseClass || 'Unspecified'),
       eventName: String(raw.eventName || `${raw.venue || 'Meeting'} ${raw.date || idx + 1}`),

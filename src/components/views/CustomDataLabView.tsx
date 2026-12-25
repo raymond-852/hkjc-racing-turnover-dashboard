@@ -82,7 +82,30 @@ export function CustomDataLabView({
     }
     poolSums.sort((a, b) => b.value - a.value);
 
-    return { totalTurnover, totalCm, hasCm, classRows, poolSums };
+    // Venue (Sha Tin / Happy Valley / Simulcast) & Day/Night aggregation
+    const venueMap = new Map<string, { tot: number; cnt: number }>();
+    const slotMap = new Map<string, { tot: number; cnt: number }>();
+    for (const r of rows) {
+      const vLabel =
+        r.venue === 'ST' ? 'Sha Tin (ST)' : r.venue === 'HV' ? 'Happy Valley (HV)' : r.venue;
+      const vc = venueMap.get(vLabel) || { tot: 0, cnt: 0 };
+      vc.tot += r.totalTurnoverHKD;
+      vc.cnt += 1;
+      venueMap.set(vLabel, vc);
+
+      const sc = slotMap.get(r.slot) || { tot: 0, cnt: 0 };
+      sc.tot += r.totalTurnoverHKD;
+      sc.cnt += 1;
+      slotMap.set(r.slot, sc);
+    }
+    const venueRows = Array.from(venueMap.entries())
+      .map(([name, v]) => ({ name, total: v.tot, count: v.cnt }))
+      .sort((a, b) => b.total - a.total);
+    const slotRows = Array.from(slotMap.entries())
+      .map(([name, v]) => ({ name, total: v.tot, count: v.cnt }))
+      .sort((a, b) => b.total - a.total);
+
+    return { totalTurnover, totalCm, hasCm, classRows, poolSums, venueRows, slotRows };
   }, [rows]);
 
   const rowChartOption = useMemo<EChartsOption>(() => {
@@ -189,6 +212,47 @@ export function CustomDataLabView({
     };
   }, [analytics.classRows, tokens]);
 
+  const venueSlotChartOption = useMemo<EChartsOption>(() => {
+    const combinedLabels = [
+      ...analytics.venueRows.map((v) => v.name),
+      ...analytics.slotRows.map((s) => `${s.name} Cards`),
+    ];
+    const combinedValues = [
+      ...analytics.venueRows.map((v) => ({
+        value: Number((v.total / 1e6).toFixed(2)),
+        itemStyle: { color: tokens.turf, borderRadius: [0, 4, 4, 0] },
+      })),
+      ...analytics.slotRows.map((s) => ({
+        value: Number((s.total / 1e6).toFixed(2)),
+        itemStyle: { color: tokens.gold, borderRadius: [0, 4, 4, 0] },
+      })),
+    ];
+    return {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: tokens.tooltipBg,
+        borderColor: tokens.tooltipBorder,
+        textStyle: { color: tokens.textPrimary, fontSize: 12 },
+        valueFormatter: (v) => `HK$${Number(v).toFixed(2)}M`,
+      },
+      grid: { left: 16, right: 24, top: 16, bottom: 26, containLabel: true },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: combinedLabels,
+        axisLine: { lineStyle: { color: tokens.axisLine } },
+        axisLabel: { color: tokens.textPrimary, fontSize: 11 },
+      },
+      xAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: tokens.splitLine } },
+        axisLabel: { color: tokens.textMuted, fontSize: 10, formatter: '{value}M' },
+      },
+      series: [{ type: 'bar', barMaxWidth: 20, data: combinedValues }],
+    };
+  }, [analytics.venueRows, analytics.slotRows, tokens]);
+
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -265,8 +329,10 @@ export function CustomDataLabView({
           </p>
           <p className="mt-1 max-w-md text-xs text-[var(--text-secondary)]">
             Click here to select a <code className="font-mono">.csv</code> or{' '}
-            <code className="font-mono">.json</code> file with real HKJC meeting, race, horse class,
-            and betting pool columns (<code className="font-mono">WIN, PLA, QIN, QPL, FCT, TCE, TRI, QTT_F4, DBL, ...</code>).
+            <code className="font-mono">.json</code> file with real HKJC meeting, venue (
+            <code className="font-mono">ST/HV</code>), <code className="font-mono">Day/Night</code>{' '}
+            slot, race, horse class, and betting pool columns (
+            <code className="font-mono">WIN, PLA, QIN, QPL, FCT, TCE, TRI, QTT_F4, DBL, ...</code>).
           </p>
           <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -333,16 +399,27 @@ export function CustomDataLabView({
             />
           </div>
 
-          {analytics.poolSums.length > 0 && (
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <ChartCard
-              title="Uploaded Betting Pool Mix (Exact Pool Columns)"
-              subtitle="Summed strictly from non-zero HKJC pool columns in your uploaded dataset"
-              option={poolChartOption}
+              title="Uploaded Venue (ST / HV) & Day vs. Night Breakdown"
+              subtitle="Turf Green = Venue totals; Gold = Day vs. Night slot totals from your uploaded file"
+              option={venueSlotChartOption}
               theme={theme}
-              height={Math.max(240, analytics.poolSums.length * 28 + 60)}
+              height={300}
               onOpenInfo={() => onOpenInfo('custom_lab_overview')}
             />
-          )}
+
+            {analytics.poolSums.length > 0 && (
+              <ChartCard
+                title="Uploaded Betting Pool Mix (Exact Pool Columns)"
+                subtitle="Summed strictly from non-zero HKJC pool columns in your uploaded dataset"
+                option={poolChartOption}
+                theme={theme}
+                height={Math.max(300, analytics.poolSums.length * 26 + 50)}
+                onOpenInfo={() => onOpenInfo('custom_lab_overview')}
+              />
+            )}
+          </div>
         </>
       )}
     </div>
