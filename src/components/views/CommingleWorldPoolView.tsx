@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 import type { EChartsOption } from 'echarts';
 import { Award, ExternalLink, Globe, Radio, TrendingUp } from 'lucide-react';
 import type {
+  EventCategory,
+  HistoricalEvent,
+  HistoricalRegime,
   TopWorldPoolRace,
   VerifiedSeasonRecord,
   WorldPoolMilestone,
@@ -9,14 +12,28 @@ import type {
 import type { ChartInfoId } from '../../data/chartInfo';
 import type { ThemeMode } from '../../hooks/useTheme';
 import { formatBillionsHKD, formatDeltaPct, formatPct } from '../../utils/format';
+import {
+  ALL_EVENT_CATEGORIES,
+  buildEventMarkLine,
+  buildRegimeMarkArea,
+  filterTabEvents,
+} from '../../utils/eventOverlays';
 import { getChartThemeTokens } from '../charts/EChart';
 import { ChartCard } from '../charts/ChartCard';
 import { KpiCard } from '../charts/KpiCard';
+import { EventTimelineStrip } from '../charts/EventTimelineStrip';
 
 interface CommingleWorldPoolViewProps {
   seasons: VerifiedSeasonRecord[];
   milestones: WorldPoolMilestone[];
   topWorldPoolRaces: TopWorldPoolRace[];
+  events: HistoricalEvent[];
+  regimes: HistoricalRegime[];
+  showEvents: boolean;
+  enabledCategories: EventCategory[];
+  onToggleCategory: (cat: EventCategory) => void;
+  highlightedEventId: string | null;
+  onSelectEvent: (id: string | null) => void;
   theme: ThemeMode;
   onOpenInfo: (id: ChartInfoId) => void;
 }
@@ -25,10 +42,51 @@ export function CommingleWorldPoolView({
   seasons,
   milestones,
   topWorldPoolRaces,
+  events,
+  regimes,
+  showEvents,
+  enabledCategories,
+  onToggleCategory,
+  highlightedEventId,
+  onSelectEvent,
   theme,
   onOpenInfo,
 }: CommingleWorldPoolViewProps) {
   const tokens = getChartThemeTokens(theme);
+
+  const visibleSeasonLabels = useMemo(() => seasons.map((s) => s.season), [seasons]);
+
+  const tabEventsAllCats = useMemo(
+    () => filterTabEvents(events, 'commingle', visibleSeasonLabels, ALL_EVENT_CATEGORIES),
+    [events, visibleSeasonLabels],
+  );
+
+  const activeEvents = useMemo(
+    () =>
+      showEvents
+        ? filterTabEvents(events, 'commingle', visibleSeasonLabels, enabledCategories)
+        : [],
+    [events, showEvents, visibleSeasonLabels, enabledCategories],
+  );
+
+  const countsByCategory = useMemo(() => {
+    const out: Record<EventCategory, number> = { policy: 0, shock: 0, weather: 0, product: 0 };
+    for (const e of tabEventsAllCats) out[e.category]++;
+    return out;
+  }, [tabEventsAllCats]);
+
+  const cmMarkLine = useMemo(
+    () => buildEventMarkLine(activeEvents, visibleSeasonLabels, theme, highlightedEventId),
+    [activeEvents, visibleSeasonLabels, theme, highlightedEventId],
+  );
+
+  const cmMarkArea = useMemo(
+    () =>
+      showEvents
+        ? buildRegimeMarkArea(regimes, 'commingle', visibleSeasonLabels, enabledCategories, theme)
+        : undefined,
+    [showEvents, regimes, visibleSeasonLabels, enabledCategories, theme],
+  );
 
   const kpis = useMemo(() => {
     const withCm = seasons.filter((s) => s.localCommingleTurnoverB !== null);
@@ -91,7 +149,7 @@ export function CommingleWorldPoolView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 54, top: 58, bottom: 30 },
+      grid: { left: 54, right: 54, top: showEvents ? 82 : 58, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -123,6 +181,8 @@ export function CommingleWorldPoolView({
           barMaxWidth: 36,
           itemStyle: { color: tokens.gold, borderRadius: [5, 5, 0, 0] },
           data: cmB,
+          markLine: cmMarkLine,
+          markArea: cmMarkArea,
         },
         {
           name: 'Commingling % of Local Handle',
@@ -137,7 +197,7 @@ export function CommingleWorldPoolView({
         },
       ],
     };
-  }, [seasons, tokens]);
+  }, [seasons, tokens, showEvents, cmMarkLine, cmMarkArea]);
 
   // Chart 2: Simulcast & World Pool Race Expansion vs Avg Handle / Race
   const scalingOption = useMemo<EChartsOption>(() => {
@@ -149,6 +209,7 @@ export function CommingleWorldPoolView({
       const totB = s.simulcastHkTurnoverB! + (s.simulcastWorldPoolTurnoverB ?? 0);
       return Number(((totB * 1000) / s.simulcastRaces!).toFixed(1));
     });
+    const scalingMarkLine = buildEventMarkLine(activeEvents, labels, theme, highlightedEventId);
 
     return {
       tooltip: {
@@ -158,7 +219,7 @@ export function CommingleWorldPoolView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 52, right: 54, top: 62, bottom: 30 },
+      grid: { left: 52, right: 54, top: showEvents ? 82 : 62, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -190,6 +251,7 @@ export function CommingleWorldPoolView({
           barMaxWidth: 32,
           itemStyle: { color: tokens.blue, borderRadius: [4, 4, 0, 0] },
           data: simRaces,
+          markLine: scalingMarkLine,
         },
         {
           name: 'World Pool Races',
@@ -210,7 +272,7 @@ export function CommingleWorldPoolView({
         },
       ],
     };
-  }, [seasons, tokens]);
+  }, [seasons, tokens, showEvents, activeEvents, theme, highlightedEventId]);
 
   // Chart 3: Top 5 World Pool Single Races
   const topRacesOption = useMemo<EChartsOption>(() => {
@@ -308,6 +370,17 @@ export function CommingleWorldPoolView({
           icon={<Award className="h-4 w-4" />}
         />
       </div>
+
+      {showEvents && (
+        <EventTimelineStrip
+          events={activeEvents}
+          allTabEventsCountByCategory={countsByCategory}
+          enabledCategories={enabledCategories}
+          onToggleCategory={onToggleCategory}
+          highlightedEventId={highlightedEventId}
+          onSelectEvent={onSelectEvent}
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <ChartCard

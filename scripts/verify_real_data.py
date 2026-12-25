@@ -65,6 +65,17 @@ def main() -> int:
         if not m.get("sourceUrl") or float(m.get("totalTurnoverB", 0)) <= 0:
             errors.append(f"Marquee raceday {m.get('eventName')}: invalid turnover or missing sourceUrl.")
 
+    valid_seasons = {s["season"] for s in seasons}
+    valid_categories = {"policy", "shock", "weather", "product"}
+    events = data.get("events") or []
+    for ev in events:
+        if ev.get("season") not in valid_seasons:
+            errors.append(f"Event {ev.get('id')}: invalid season {ev.get('season')}.")
+        if ev.get("category") not in valid_categories:
+            errors.append(f"Event {ev.get('id')}: invalid category {ev.get('category')}.")
+        if not ev.get("sourceUrl"):
+            errors.append(f"Event {ev.get('id')}: missing sourceUrl.")
+
     if errors:
         print("[FAIL] Real-data verification failed:")
         for e in errors:
@@ -78,7 +89,8 @@ def main() -> int:
         f"[PASS] Verified 100% real dataset synced to {OUT_PATH.relative_to(ROOT_DIR)}: "
         f"{len(seasons)} seasons (2018/19–2025/26), "
         f"{len(data['topWorldPoolRaces'])} Top World Pool races, "
-        f"{len(data['marqueeRacedays'])} verified marquee racedays."
+        f"{len(data['marqueeRacedays'])} verified marquee racedays, "
+        f"{len(events)} historical policy/shock/weather/product events."
     )
     return 0
 

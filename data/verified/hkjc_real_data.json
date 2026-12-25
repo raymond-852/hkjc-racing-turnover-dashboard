@@ -455,5 +455,162 @@
       "sourceLabel": "HKJC / World Journal (2026)",
       "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
     }
+  ],
+  "regimes": [
+    {
+      "id": "covid_restrictions_era",
+      "label": "COVID-19 Restrictions Era",
+      "startSeason": "2019/20",
+      "endSeason": "2021/22",
+      "category": "shock",
+      "summary": "Behind-closed-doors racing, intermittent Off-Course Betting Branch closures, and HK border quarantine drove permanent digital migration and a stay-at-home local handle peak (HK$106.9B in 2020/21).",
+      "affectedTabs": ["channels", "attendance_duty"]
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_mangkhut_2018",
+      "season": "2018/19",
+      "dateLabel": "Sep 2018",
+      "shortLabel": "Typhoon Mangkhut",
+      "title": "Super Typhoon Mangkhut Meeting Disruption",
+      "category": "weather",
+      "impactSummary": "Super Typhoon Mangkhut (Signal No. 10) disrupted early-season Sha Tin logistics and forced cancellation/rescheduling of the Sep 16, 2018 fixture.",
+      "affectedTabs": ["channels"],
+      "sourceLabel": "HKJC Corporate News (2018)",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_world_pool_launch_2019",
+      "season": "2018/19",
+      "dateLabel": "Jun 2019",
+      "shortLabel": "World Pool Launch",
+      "title": "HKJC & UK Tote Launch Global World Pool at Royal Ascot",
+      "category": "product",
+      "impactSummary": "Inaugural World Pool commingled international tote liquidity at Royal Ascot, laying the foundation for HKJC's multi-billion global simulcast strategy.",
+      "affectedTabs": ["channels", "commingle"],
+      "sourceLabel": "HKJC World Pool Statistics",
+      "sourceUrl": "https://worldpool.hkjc.com/en/statistics.aspx"
+    },
+    {
+      "id": "ev_unrest_covid_2019",
+      "season": "2019/20",
+      "dateLabel": "Sep 2019 – Jul 2020",
+      "shortLabel": "Unrest & COVID-19",
+      "title": "Social Unrest Cancellation & COVID-19 Behind-Closed-Doors Racing",
+      "category": "shock",
+      "impactSummary": "Happy Valley Sep 18, 2019 cancellation plus COVID-19 crowd bans and OCB closures pulled total handle down -2.6% to HK$121.6B, cushioned by a ~25% jump in commingling to HK$23.58B.",
+      "affectedTabs": ["channels", "attendance_duty"],
+      "sourceLabel": "HKJC 2019/20 Season Review",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_covid_digital_peak_2020",
+      "season": "2020/21",
+      "dateLabel": "2020/21 Season",
+      "shortLabel": "Local Handle Peak",
+      "title": "COVID Border Closure & Domestic Digital Wagering Surge",
+      "category": "shock",
+      "impactSummary": "With international leisure travel halted during Hong Kong quarantine rules, domestic HK customer betting on local races hit an all-time high of HK$106.90B.",
+      "affectedTabs": ["channels", "attendance_duty"],
+      "sourceLabel": "HKJC 2020/21 Season Review",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_simulcast_cap_37_2021",
+      "season": "2021/22",
+      "dateLabel": "2021 Approval",
+      "shortLabel": "Simulcast Cap 23→37d",
+      "title": "HKSAR Approves Simulcast Day Cap Increase (23 → 37 Days)",
+      "category": "policy",
+      "impactSummary": "HKSAR Government added 14 simulcast days (including summer-break overseas fixtures) to combat illegal betting, lifting simulcast handle +49% from HK$7.03B to HK$10.48B.",
+      "affectedTabs": ["channels", "commingle", "attendance_duty"],
+      "sourceLabel": "HKSAR LegCo / HKJC (2021)",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_kompasu_2021",
+      "season": "2021/22",
+      "dateLabel": "Oct 13, 2021",
+      "shortLabel": "Typhoon Kompasu",
+      "title": "Typhoon Kompasu Cancels Happy Valley Night Meeting",
+      "category": "weather",
+      "impactSummary": "Signal No. 8 gale warning forced cancellation of the Wednesday night Happy Valley meeting on Oct 13, 2021 (replaced via contingency programming).",
+      "affectedTabs": ["channels"],
+      "sourceLabel": "HKJC / SCMP (Oct 2021)",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_border_reopen_2023",
+      "season": "2022/23",
+      "dateLabel": "Jan–Feb 2023",
+      "shortLabel": "Borders Reopen",
+      "title": "Full HK–Mainland Border Reopening & Post-COVID Normalization",
+      "category": "policy",
+      "impactSummary": "End of quarantine restored on-course attendance (1.221M in 22/23 → 1.824M in 25/26), while outbound resident travel began cooling domestic HK local wagering handle.",
+      "affectedTabs": ["channels", "attendance_duty"],
+      "sourceLabel": "HKJC 2022/23 Season Review",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_koinu_2023",
+      "season": "2023/24",
+      "dateLabel": "Oct 8, 2023",
+      "shortLabel": "Typhoon Koinu",
+      "title": "Typhoon Koinu Cancels Sha Tin Sunday Meeting",
+      "category": "weather",
+      "impactSummary": "Impending Signal No. 8 forced cancellation of the Oct 8, 2023 Sha Tin meeting (following Super Typhoon Saola pre-season disruptions in Sep 2023), adding drag to a -4.5% season dip.",
+      "affectedTabs": ["channels"],
+      "sourceLabel": "HKJC / Racing.com (Oct 2023)",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_australia_wp_2023",
+      "season": "2023/24",
+      "dateLabel": "2023/24 Season",
+      "shortLabel": "Australia Joins WP",
+      "title": "Australia Joins World Pool (175 → 258 WP Races)",
+      "category": "product",
+      "impactSummary": "Adding premier Australian Group 1 fixtures expanded World Pool from 175 to 258 races and propelled inbound commingling +13.7% YoY to HK$28.85B.",
+      "affectedTabs": ["channels", "commingle"],
+      "sourceLabel": "HKJC World Pool / 2023/24 Review",
+      "sourceUrl": "https://worldpool.hkjc.com/en/statistics.aspx"
+    },
+    {
+      "id": "ev_all_hk_g1_wp_2024",
+      "season": "2024/25",
+      "dateLabel": "2024/25 Season",
+      "shortLabel": "All 12 HK G1s in WP",
+      "title": "All 12 Hong Kong Group 1 Races Integrated Into World Pool",
+      "category": "product",
+      "impactSummary": "Integrating all 12 HK G1s lifted World Pool to 296 races and pushed local commingling +10.1% to HK$31.76B (25.3% share), while IRD betting duty fell -5.4% due to commingling's 0% HK duty status.",
+      "affectedTabs": ["channels", "commingle", "attendance_duty"],
+      "sourceLabel": "HKJC 2024/25 Review & World Pool",
+      "sourceUrl": "https://worldpool.hkjc.com/en/statistics.aspx"
+    },
+    {
+      "id": "ev_simulcast_cap_53_2025",
+      "season": "2025/26",
+      "dateLabel": "2025 Approval",
+      "shortLabel": "Simulcast Cap 37→53d",
+      "title": "HKSAR Approves Phased Simulcast Expansion (37 → 53 → 70 Days)",
+      "category": "policy",
+      "impactSummary": "Government approved expanding simulcast caps to 53 days in 2025/26 (and 70 days in 2026/27), driving a +23.5% surge in simulcast/World Pool turnover to HK$16.20B across 492 races.",
+      "affectedTabs": ["channels", "commingle", "attendance_duty"],
+      "sourceLabel": "HKSAR HYAB / HKJC (2025)",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    },
+    {
+      "id": "ev_ragasa_2025",
+      "season": "2025/26",
+      "dateLabel": "Sep 24, 2025",
+      "shortLabel": "Typhoon Ragasa",
+      "title": "Super Typhoon Ragasa Cancels Happy Valley Night Meeting",
+      "category": "weather",
+      "impactSummary": "Approach of Super Typhoon Ragasa forced cancellation of the Wednesday night Happy Valley meeting on Sep 24, 2025 under public and equine safety protocols.",
+      "affectedTabs": ["channels"],
+      "sourceLabel": "HKJC Corporate News (Sep 2025)",
+      "sourceUrl": "https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx"
+    }
   ]
 }

@@ -31,12 +31,17 @@ export function EChart({
     instanceRef.current = chart;
     if (chartRef) chartRef.current = chart;
 
+    let rafId = 0;
     const ro = new ResizeObserver(() => {
-      chart.resize();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        chart.resize();
+      });
     });
     ro.observe(el);
 
     return () => {
+      cancelAnimationFrame(rafId);
       ro.disconnect();
       chart.dispose();
       instanceRef.current = null;

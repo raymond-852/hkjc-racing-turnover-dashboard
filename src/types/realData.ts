@@ -73,6 +73,33 @@ export interface VerifiedMarqueeRaceday {
   sourceUrl: string;
 }
 
+export type EventCategory = 'policy' | 'shock' | 'weather' | 'product';
+
+export type EventAffectedTab = 'channels' | 'commingle' | 'attendance_duty';
+
+export interface HistoricalRegime {
+  id: string;
+  label: string;
+  startSeason: string;
+  endSeason: string;
+  category: EventCategory;
+  summary: string;
+  affectedTabs: EventAffectedTab[];
+}
+
+export interface HistoricalEvent {
+  id: string;
+  season: string;
+  dateLabel: string;
+  shortLabel: string;
+  title: string;
+  category: EventCategory;
+  impactSummary: string;
+  affectedTabs: EventAffectedTab[];
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
 export interface HkjcRealDataset {
   metadata: {
     title: string;
@@ -86,6 +113,8 @@ export interface HkjcRealDataset {
   worldPoolGlobalMilestones: WorldPoolMilestone[];
   topWorldPoolRaces: TopWorldPoolRace[];
   marqueeRacedays: VerifiedMarqueeRaceday[];
+  regimes: HistoricalRegime[];
+  events: HistoricalEvent[];
 }
 
 export type RealDashboardTab = 'channels' | 'commingle' | 'attendance_duty' | 'marquee' | 'custom_lab';

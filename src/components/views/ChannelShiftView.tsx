@@ -10,7 +10,12 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import type { VerifiedSeasonRecord } from '../../types/realData';
+import type {
+  EventCategory,
+  HistoricalEvent,
+  HistoricalRegime,
+  VerifiedSeasonRecord,
+} from '../../types/realData';
 import type { ChartInfoId } from '../../data/chartInfo';
 import type { ThemeMode } from '../../hooks/useTheme';
 import {
@@ -21,14 +26,28 @@ import {
   formatPP,
 } from '../../utils/format';
 import { computeEmpiricalSignals } from '../../utils/realInsights';
+import {
+  ALL_EVENT_CATEGORIES,
+  buildEventMarkLine,
+  buildRegimeMarkArea,
+  filterTabEvents,
+} from '../../utils/eventOverlays';
 import { getChartThemeTokens } from '../charts/EChart';
 import { ChartCard } from '../charts/ChartCard';
 import { KpiCard } from '../charts/KpiCard';
 import { ChartInfoButton } from '../charts/ChartInfoModal';
+import { EventTimelineStrip } from '../charts/EventTimelineStrip';
 
 interface ChannelShiftViewProps {
   seasons: VerifiedSeasonRecord[];
   allSeasons: VerifiedSeasonRecord[];
+  events: HistoricalEvent[];
+  regimes: HistoricalRegime[];
+  showEvents: boolean;
+  enabledCategories: EventCategory[];
+  onToggleCategory: (cat: EventCategory) => void;
+  highlightedEventId: string | null;
+  onSelectEvent: (id: string | null) => void;
   theme: ThemeMode;
   onOpenInfo: (id: ChartInfoId) => void;
 }
@@ -36,10 +55,51 @@ interface ChannelShiftViewProps {
 export function ChannelShiftView({
   seasons,
   allSeasons,
+  events,
+  regimes,
+  showEvents,
+  enabledCategories,
+  onToggleCategory,
+  highlightedEventId,
+  onSelectEvent,
   theme,
   onOpenInfo,
 }: ChannelShiftViewProps) {
   const tokens = getChartThemeTokens(theme);
+
+  const visibleSeasonLabels = useMemo(() => seasons.map((s) => s.season), [seasons]);
+
+  const tabEventsAllCats = useMemo(
+    () => filterTabEvents(events, 'channels', visibleSeasonLabels, ALL_EVENT_CATEGORIES),
+    [events, visibleSeasonLabels],
+  );
+
+  const activeEvents = useMemo(
+    () =>
+      showEvents
+        ? filterTabEvents(events, 'channels', visibleSeasonLabels, enabledCategories)
+        : [],
+    [events, showEvents, visibleSeasonLabels, enabledCategories],
+  );
+
+  const countsByCategory = useMemo(() => {
+    const out: Record<EventCategory, number> = { policy: 0, shock: 0, weather: 0, product: 0 };
+    for (const e of tabEventsAllCats) out[e.category]++;
+    return out;
+  }, [tabEventsAllCats]);
+
+  const chartMarkLine = useMemo(
+    () => buildEventMarkLine(activeEvents, visibleSeasonLabels, theme, highlightedEventId),
+    [activeEvents, visibleSeasonLabels, theme, highlightedEventId],
+  );
+
+  const chartMarkArea = useMemo(
+    () =>
+      showEvents
+        ? buildRegimeMarkArea(regimes, 'channels', visibleSeasonLabels, enabledCategories, theme)
+        : undefined,
+    [showEvents, regimes, visibleSeasonLabels, enabledCategories, theme],
+  );
 
   const kpis = useMemo(() => {
     const latest = seasons[seasons.length - 1];
@@ -126,7 +186,7 @@ export function ChannelShiftView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 52, top: 58, bottom: 30 },
+      grid: { left: 54, right: 52, top: showEvents ? 82 : 58, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -173,6 +233,8 @@ export function ChannelShiftView({
             },
           },
           data: totals,
+          markLine: chartMarkLine,
+          markArea: chartMarkArea,
         },
         {
           name: 'YoY Growth (%)',
@@ -186,7 +248,7 @@ export function ChannelShiftView({
         },
       ],
     };
-  }, [seasons, allSeasons, tokens]);
+  }, [seasons, allSeasons, tokens, showEvents, chartMarkLine, chartMarkArea]);
 
   // Chart 2: Structural Channel Divergence (Local HK vs Inbound CM vs Simulcast+WP)
   const divergenceOption = useMemo<EChartsOption>(() => {
@@ -210,7 +272,7 @@ export function ChannelShiftView({
         valueFormatter: (v) => (v == null ? 'N/A (unpublished)' : `HK$${Number(v).toFixed(2)}B`),
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 24, top: 58, bottom: 30 },
+      grid: { left: 54, right: 24, top: showEvents ? 82 : 58, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -234,6 +296,8 @@ export function ChannelShiftView({
           itemStyle: { color: tokens.turf },
           lineStyle: { width: 3 },
           data: localHk,
+          markLine: chartMarkLine,
+          markArea: chartMarkArea,
         },
         {
           name: 'Inbound Commingling',
@@ -257,7 +321,7 @@ export function ChannelShiftView({
         },
       ],
     };
-  }, [seasons, tokens]);
+  }, [seasons, tokens, showEvents, chartMarkLine, chartMarkArea]);
 
   return (
     <div className="space-y-6">
@@ -362,6 +426,18 @@ export function ChannelShiftView({
             ))}
           </div>
         </section>
+      )}
+
+      {/* Special Events & Policy Timeline Strip */}
+      {showEvents && (
+        <EventTimelineStrip
+          events={activeEvents}
+          allTabEventsCountByCategory={countsByCategory}
+          enabledCategories={enabledCategories}
+          onToggleCategory={onToggleCategory}
+          highlightedEventId={highlightedEventId}
+          onSelectEvent={onSelectEvent}
+        />
       )}
 
       {/* Charts Row */}

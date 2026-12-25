@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import type { RealDashboardTab, SeasonWindowFilter } from './types/realData';
+import type { EventCategory, RealDashboardTab, SeasonWindowFilter } from './types/realData';
 import type { ChartInfoId } from './data/chartInfo';
+import { ALL_EVENT_CATEGORIES } from './utils/eventOverlays';
 import { useTheme } from './hooks/useTheme';
 import { useRealRacingData } from './hooks/useRealRacingData';
 import { exportVerifiedSeasonsCsv } from './utils/csv';
@@ -18,8 +19,17 @@ export default function App() {
   const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<RealDashboardTab>('channels');
   const [windowFilter, setWindowFilter] = useState<SeasonWindowFilter>('ALL_8');
+  const [showEvents, setShowEvents] = useState<boolean>(true);
+  const [enabledCategories, setEnabledCategories] = useState<EventCategory[]>(ALL_EVENT_CATEGORIES);
+  const [highlightedEventId, setHighlightedEventId] = useState<string | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [activeChartInfo, setActiveChartInfo] = useState<ChartInfoId | null>(null);
+
+  const handleToggleCategory = (cat: EventCategory) => {
+    setEnabledCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
+    );
+  };
 
   const {
     dataset,
@@ -58,11 +68,16 @@ export default function App() {
 
       <RealFilterBar
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(t) => {
+          setActiveTab(t);
+          setHighlightedEventId(null);
+        }}
         windowFilter={windowFilter}
         onWindowChange={setWindowFilter}
         seasonCount={filteredSeasons.length}
         customRowCount={customRows.length}
+        showEvents={showEvents}
+        onToggleEvents={() => setShowEvents((v) => !v)}
       />
 
       <main className="mx-auto max-w-[1480px] px-4 py-6 sm:px-6">
@@ -85,6 +100,13 @@ export default function App() {
               <ChannelShiftView
                 seasons={filteredSeasons}
                 allSeasons={dataset.seasons}
+                events={dataset.events}
+                regimes={dataset.regimes}
+                showEvents={showEvents}
+                enabledCategories={enabledCategories}
+                onToggleCategory={handleToggleCategory}
+                highlightedEventId={highlightedEventId}
+                onSelectEvent={setHighlightedEventId}
                 theme={theme}
                 onOpenInfo={setActiveChartInfo}
               />
@@ -95,6 +117,13 @@ export default function App() {
                 seasons={filteredSeasons}
                 milestones={dataset.worldPoolGlobalMilestones}
                 topWorldPoolRaces={dataset.topWorldPoolRaces}
+                events={dataset.events}
+                regimes={dataset.regimes}
+                showEvents={showEvents}
+                enabledCategories={enabledCategories}
+                onToggleCategory={handleToggleCategory}
+                highlightedEventId={highlightedEventId}
+                onSelectEvent={setHighlightedEventId}
                 theme={theme}
                 onOpenInfo={setActiveChartInfo}
               />
@@ -105,6 +134,13 @@ export default function App() {
                 seasons={filteredSeasons}
                 allSeasons={dataset.seasons}
                 dutyStructure={dataset.bettingDutyStructure}
+                events={dataset.events}
+                regimes={dataset.regimes}
+                showEvents={showEvents}
+                enabledCategories={enabledCategories}
+                onToggleCategory={handleToggleCategory}
+                highlightedEventId={highlightedEventId}
+                onSelectEvent={setHighlightedEventId}
                 theme={theme}
                 onOpenInfo={setActiveChartInfo}
               />

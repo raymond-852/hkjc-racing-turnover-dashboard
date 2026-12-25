@@ -1,4 +1,4 @@
-import { CalendarRange, Upload } from 'lucide-react';
+import { CalendarRange, Flag, Upload } from 'lucide-react';
 import type { RealDashboardTab, SeasonWindowFilter } from '../../types/realData';
 
 interface RealFilterBarProps {
@@ -8,6 +8,8 @@ interface RealFilterBarProps {
   onWindowChange: (w: SeasonWindowFilter) => void;
   seasonCount: number;
   customRowCount: number;
+  showEvents: boolean;
+  onToggleEvents: () => void;
 }
 
 const TABS: { id: RealDashboardTab; label: string; shortLabel: string; badge?: string }[] = [
@@ -25,7 +27,11 @@ export function RealFilterBar({
   onWindowChange,
   seasonCount,
   customRowCount,
+  showEvents,
+  onToggleEvents,
 }: RealFilterBarProps) {
+  const supportsEventOverlays =
+    activeTab === 'channels' || activeTab === 'commingle' || activeTab === 'attendance_duty';
   return (
     <div className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/95 backdrop-blur-md">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6">
@@ -58,7 +64,24 @@ export function RealFilterBar({
           </nav>
 
           {activeTab !== 'custom_lab' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {supportsEventOverlays && (
+                <button
+                  type="button"
+                  onClick={onToggleEvents}
+                  aria-pressed={showEvents}
+                  title="Toggle special event & government policy overlays on charts"
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                    showEvents
+                      ? 'border-blue-500/40 bg-blue-500/12 text-blue-800 dark:text-blue-300'
+                      : 'border-[var(--border-subtle)] bg-[var(--surface-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  <span>Events: {showEvents ? 'ON' : 'OFF'}</span>
+                </button>
+              )}
+
               <div className="hidden items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] sm:flex">
                 <CalendarRange className="h-3.5 w-3.5 text-[#004B3E] dark:text-emerald-400" />
                 <span>Window:</span>

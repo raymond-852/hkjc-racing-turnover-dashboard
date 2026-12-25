@@ -1,19 +1,39 @@
 import { useMemo } from 'react';
 import type { EChartsOption } from 'echarts';
 import { ExternalLink, Landmark, Plane, Scale, Users } from 'lucide-react';
-import type { BettingDutyStructure, VerifiedSeasonRecord } from '../../types/realData';
+import type {
+  BettingDutyStructure,
+  EventCategory,
+  HistoricalEvent,
+  HistoricalRegime,
+  VerifiedSeasonRecord,
+} from '../../types/realData';
 import type { ChartInfoId } from '../../data/chartInfo';
 import type { ThemeMode } from '../../hooks/useTheme';
 import { formatCount, formatDeltaPct } from '../../utils/format';
+import {
+  ALL_EVENT_CATEGORIES,
+  buildEventMarkLine,
+  buildRegimeMarkArea,
+  filterTabEvents,
+} from '../../utils/eventOverlays';
 import { getChartThemeTokens } from '../charts/EChart';
 import { ChartCard } from '../charts/ChartCard';
 import { KpiCard } from '../charts/KpiCard';
 import { ChartInfoButton } from '../charts/ChartInfoModal';
+import { EventTimelineStrip } from '../charts/EventTimelineStrip';
 
 interface AttendanceDutyViewProps {
   seasons: VerifiedSeasonRecord[];
   allSeasons: VerifiedSeasonRecord[];
   dutyStructure: BettingDutyStructure;
+  events: HistoricalEvent[];
+  regimes: HistoricalRegime[];
+  showEvents: boolean;
+  enabledCategories: EventCategory[];
+  onToggleCategory: (cat: EventCategory) => void;
+  highlightedEventId: string | null;
+  onSelectEvent: (id: string | null) => void;
   theme: ThemeMode;
   onOpenInfo: (id: ChartInfoId) => void;
 }
@@ -22,10 +42,38 @@ export function AttendanceDutyView({
   seasons,
   allSeasons,
   dutyStructure,
+  events,
+  regimes,
+  showEvents,
+  enabledCategories,
+  onToggleCategory,
+  highlightedEventId,
+  onSelectEvent,
   theme,
   onOpenInfo,
 }: AttendanceDutyViewProps) {
   const tokens = getChartThemeTokens(theme);
+
+  const visibleSeasonLabels = useMemo(() => seasons.map((s) => s.season), [seasons]);
+
+  const tabEventsAllCats = useMemo(
+    () => filterTabEvents(events, 'attendance_duty', visibleSeasonLabels, ALL_EVENT_CATEGORIES),
+    [events, visibleSeasonLabels],
+  );
+
+  const activeEvents = useMemo(
+    () =>
+      showEvents
+        ? filterTabEvents(events, 'attendance_duty', visibleSeasonLabels, enabledCategories)
+        : [],
+    [events, showEvents, visibleSeasonLabels, enabledCategories],
+  );
+
+  const countsByCategory = useMemo(() => {
+    const out: Record<EventCategory, number> = { policy: 0, shock: 0, weather: 0, product: 0 };
+    for (const e of tabEventsAllCats) out[e.category]++;
+    return out;
+  }, [tabEventsAllCats]);
 
   const kpis = useMemo(() => {
     const withAtt = seasons.filter((s) => s.attendance !== null && s.localHkTurnoverB !== null);
@@ -73,6 +121,7 @@ export function AttendanceDutyView({
     const handlePerHeadK = valid.map((s) =>
       Number(((s.localHkTurnoverB! * 1e9) / s.attendance! / 1e3).toFixed(1)),
     );
+    const attMarkLine = buildEventMarkLine(activeEvents, labels, theme, highlightedEventId);
 
     return {
       tooltip: {
@@ -82,7 +131,7 @@ export function AttendanceDutyView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 58, top: 62, bottom: 30 },
+      grid: { left: 54, right: 58, top: showEvents ? 82 : 62, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -116,6 +165,7 @@ export function AttendanceDutyView({
           barMaxWidth: 42,
           itemStyle: { color: tokens.turf, borderRadius: [5, 5, 0, 0] },
           data: attM,
+          markLine: attMarkLine,
         },
         {
           name: 'Local HK Handle / Attendee (HK$K)',
@@ -129,7 +179,7 @@ export function AttendanceDutyView({
         },
       ],
     };
-  }, [seasons, tokens]);
+  }, [seasons, tokens, showEvents, activeEvents, theme, highlightedEventId]);
 
   // Chart 2: HK IRD Betting Duty vs Effective Duty / Total Turnover Ratio
   const dutyOption = useMemo<EChartsOption>(() => {
@@ -139,6 +189,10 @@ export function AttendanceDutyView({
     const dutyRatioPct = valid.map((s) =>
       Number((((s.irdBettingDutyM! / 1000) / s.totalTurnoverB) * 100).toFixed(2)),
     );
+    const dutyMarkLine = buildEventMarkLine(activeEvents, labels, theme, highlightedEventId);
+    const dutyMarkArea = showEvents
+      ? buildRegimeMarkArea(regimes, 'attendance_duty', labels, enabledCategories, theme)
+      : undefined;
 
     return {
       tooltip: {
@@ -148,7 +202,7 @@ export function AttendanceDutyView({
         textStyle: { color: tokens.textPrimary, fontSize: 12 },
       },
       legend: { top: 0, textStyle: { color: tokens.textMuted, fontSize: 11 } },
-      grid: { left: 54, right: 56, top: 62, bottom: 30 },
+      grid: { left: 54, right: 56, top: showEvents ? 82 : 62, bottom: 30 },
       xAxis: {
         type: 'category',
         data: labels,
@@ -183,6 +237,8 @@ export function AttendanceDutyView({
           barMaxWidth: 38,
           itemStyle: { color: tokens.blue, borderRadius: [5, 5, 0, 0] },
           data: dutyB,
+          markLine: dutyMarkLine,
+          markArea: dutyMarkArea,
         },
         {
           name: 'Effective Duty / Total Handle (%)',
@@ -196,7 +252,7 @@ export function AttendanceDutyView({
         },
       ],
     };
-  }, [seasons, tokens]);
+  }, [seasons, tokens, showEvents, activeEvents, regimes, enabledCategories, theme, highlightedEventId]);
 
   return (
     <div className="space-y-6">
@@ -240,6 +296,17 @@ export function AttendanceDutyView({
           icon={<Landmark className="h-4 w-4" />}
         />
       </div>
+
+      {showEvents && (
+        <EventTimelineStrip
+          events={activeEvents}
+          allTabEventsCountByCategory={countsByCategory}
+          enabledCategories={enabledCategories}
+          onToggleCategory={onToggleCategory}
+          highlightedEventId={highlightedEventId}
+          onSelectEvent={onSelectEvent}
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <ChartCard
