@@ -14,6 +14,7 @@ export type ChartInfoId =
   | 'attendance_crowd_vs_spend'
   | 'attendance_duty_divergence'
   | 'attendance_duty_brackets'
+  | 'marquee_season_trends'
   | 'marquee_handle_ranking'
   | 'marquee_commingle_records'
   | 'custom_lab_overview';
@@ -346,6 +347,25 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
     officialSources: [SRC_IRD],
   },
 
+  marquee_season_trends: {
+    id: 'marquee_season_trends',
+    lens: 'Verified Marquee Racedays',
+    title: 'Marquee Raceday Total Turnover Over Seasons (2019/20 – 2026/27)',
+    provenanceBadge: '100% Verified Multi-Season Actuals',
+    objective:
+      'Tracks each flagship HKJC Marquee Raceday (Chinese New Year, LONGINES HKIR, FWD Champions Day, BMW HK Derby, and Season Opening Day) across consecutive seasons against the overall Season Average Local Meeting handle to spot structural winners vs. cooling fixtures.',
+    howToRead: [
+      'Raw Handle (HK$B) mode compares absolute single-meeting turnover alongside the dashed Season Avg Local Meeting reference line (Official Local Racing Handle ÷ 88 meetings).',
+      'Indexed (Base = 100) mode rebases each marquee fixture to 100 at its earliest verified season so you can compare relative multi-season momentum directly across events of different sizes.',
+      'Click any Event Group filter pill above (or legend item inside the chart) to isolate a single marquee fixture and inspect its exact YoY shifts and weather/COVID notes.',
+    ],
+    assumptions: [
+      'Zero missing seasons are interpolated: where an individual edition’s exact turnover was not verified publicly (e.g. 2023/24 BMW HK Derby), the line breaks cleanly (connectNulls: false).',
+      '2026/27 Season Avg Local Meeting is omitted because the 2026/27 season is still in progress; only the verified 2026/27 Season Opening Raceday actual (HK$1.21B) is plotted for 2026/27.',
+    ],
+    officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL, SRC_LOCAL_RESULTS],
+  },
+
   marquee_handle_ranking: {
     id: 'marquee_handle_ranking',
     lens: 'Verified Marquee Racedays',
@@ -355,7 +375,7 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
       'Compares actual reported turnover across Hong Kong’s premier flagship fixtures (Chinese New Year, FWD Champions Day, LONGINES HKIR, BMW HK Derby, HKSAR Reunification Day, Opening Day, and Royal Ascot World Pool) to track event-level demand trends.',
     howToRead: [
       'Bars rank verified actual single-meeting turnovers in HK$ billions (note Royal Ascot 2025 reflects its 5-day World Pool cumulative total of HK$1.574B).',
-      'Compare multi-year entries of the same fixture (e.g., HKIR 2022–2026 or CNY 2025–2026) to spot headline stability vs. commingling share shifts.',
+      'Compare multi-year entries of the same fixture (e.g., HKIR 2019–2025 or CNY 2022–2026) to spot headline stability vs. commingling share shifts.',
     ],
     assumptions: [
       'Only fixtures with explicitly verified public turnover reports are included; unreported regular meetings are not fabricated.',
@@ -370,10 +390,10 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
     title: 'Verified Single-Meeting Commingling Records & Share %',
     provenanceBadge: '100% Verified Published Actuals',
     objective:
-      'Demonstrates the rapid acceleration of global commingling on marquee days — crossing HK$500M in a single meeting for the first time at CNY 2025 (HK$510.4M) and breaking records again at CNY 2026 (HK$523.56M) and HKIR 2026 (HK$511.9M, 31.5% of total day handle).',
+      'Demonstrates the rapid acceleration of global commingling on marquee days — crossing HK$500M in a single meeting for the first time at CNY 2025 (HK$510.4M) and breaking records again at HKIR 2025 (HK$511.9M, 31.5% of total day handle) and CNY 2026 (HK$523.56M).',
     howToRead: [
       'Gold bars (left axis, HK$M) plot exact single-meeting commingling turnover.',
-      'Turf Green markers/line (right axis, %) show commingling’s share of that day’s total turnover — jumping from 25.3% at HKIR 2023 to 31.5% at HKIR 2026.',
+      'Turf Green markers/line (right axis, %) show commingling’s share of that day’s total turnover — jumping from 25.3% at HKIR 2023 to 31.5% at HKIR 2025.',
     ],
     assumptions: [
       'Only marquee meetings where HKJC publicly disclosed both exact total handle and exact commingling handle are plotted.',

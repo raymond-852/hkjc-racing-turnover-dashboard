@@ -168,6 +168,7 @@ export default function App() {
             {activeTab === 'marquee' && (
               <MarqueeRecordsView
                 marqueeRacedays={dataset.marqueeRacedays}
+                allSeasons={dataset.seasons}
                 theme={theme}
                 onOpenInfo={setActiveChartInfo}
               />

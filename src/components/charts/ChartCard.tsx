@@ -19,6 +19,7 @@ interface ChartCardProps {
   zoomMode?: LightboxZoomMode;
   onOpenInfo?: () => void;
   onChartClick?: (params: Record<string, unknown>) => void;
+  headerControls?: ReactNode;
   emptyState?: ReactNode;
   footer?: ReactNode;
   headingLevel?: 'h2' | 'h4';
@@ -124,6 +125,7 @@ export function ChartCard({
   zoomMode = 'none',
   onOpenInfo,
   onChartClick,
+  headerControls,
   emptyState,
   footer,
   headingLevel = 'h2',
@@ -184,7 +186,8 @@ export function ChartCard({
             {subtitle && <p className="text-xs text-[var(--text-secondary)]">{subtitle}</p>}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+            {headerControls}
             {onOpenInfo && <ChartInfoButton chartTitle={title} onClick={onOpenInfo} />}
             {!emptyState && (
               <button
@@ -257,6 +260,7 @@ export function ChartCard({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {headerControls}
                   {onOpenInfo && <ChartInfoButton chartTitle={title} onClick={onOpenInfo} />}
 
                   <button
