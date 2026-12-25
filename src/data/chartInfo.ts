@@ -353,7 +353,7 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
     title: 'Marquee Raceday Total Turnover Over Seasons (2019/20 – 2026/27)',
     provenanceBadge: '100% Verified Multi-Season Actuals',
     objective:
-      'Tracks each flagship HKJC Marquee Raceday (Chinese New Year, LONGINES HKIR, FWD Champions Day, BMW HK Derby, and Season Opening Day) across consecutive seasons against the overall Season Average Local Meeting handle to spot structural winners vs. cooling fixtures.',
+      'Tracks each flagship 10–11 race Sha Tin Marquee Raceday (Chinese New Year, Sha Tin Season Finale, LONGINES HKIR, FWD Champions Day, BMW HK Derby, and Season Opening Day) across consecutive seasons against the overall Season Average Local Meeting handle to spot structural winners vs. cooling fixtures.',
     howToRead: [
       'Raw Handle (HK$B) mode compares absolute single-meeting turnover alongside the dashed Season Avg Local Meeting reference line (Official Local Racing Handle ÷ 88 meetings).',
       'Indexed (Base = 100) mode rebases each marquee fixture to 100 at its earliest verified season so you can compare relative multi-season momentum directly across events of different sizes.',
@@ -361,6 +361,7 @@ export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
     ],
     assumptions: [
       'Zero missing seasons are interpolated: where an individual edition’s exact turnover was not verified publicly (e.g. 2023/24 BMW HK Derby), the line breaks cleanly (connectNulls: false).',
+      'To preserve an apples-to-apples 11-race Sha Tin series, 9-race Happy Valley Season Finale nights (2019/20, 2024/25, 2025/26) are logged separately under the "Happy Valley Season Finale" pill and ledger rather than mixed into the Sha Tin Season Finale line.',
       '2026/27 Season Avg Local Meeting is omitted because the 2026/27 season is still in progress; only the verified 2026/27 Season Opening Raceday actual (HK$1.21B) is plotted for 2026/27.',
     ],
     officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL, SRC_LOCAL_RESULTS],

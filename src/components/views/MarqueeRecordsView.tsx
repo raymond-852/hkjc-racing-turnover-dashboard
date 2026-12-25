@@ -22,13 +22,14 @@ type TrendMode = 'raw' | 'indexed';
 interface RecurringFixtureMeta {
   group: string;
   shortLabel: string;
-  colorKey: 'gold' | 'turf' | 'blue' | 'violet' | 'rose';
+  colorKey: 'gold' | 'cyan' | 'turf' | 'blue' | 'violet' | 'rose';
 }
 
 const RECURRING_FIXTURES: RecurringFixtureMeta[] = [
   { group: 'Chinese New Year Raceday', shortLabel: 'CNY Raceday', colorKey: 'gold' },
+  { group: 'Sha Tin Season Finale', shortLabel: 'Sha Tin Finale', colorKey: 'cyan' },
   { group: 'LONGINES HKIR', shortLabel: 'LONGINES HKIR', colorKey: 'turf' },
-  { group: 'FWD Champions Day', shortLabel: 'FWD Champions Day', colorKey: 'blue' },
+  { group: 'FWD Champions Day', shortLabel: 'Champions Day', colorKey: 'blue' },
   { group: 'BMW Hong Kong Derby', shortLabel: 'BMW HK Derby', colorKey: 'violet' },
   { group: 'Season Opening Raceday', shortLabel: 'Season Opening', colorKey: 'rose' },
 ];
@@ -52,6 +53,7 @@ export function MarqueeRecordsView({
   const fixtureColorMap = useMemo<Record<string, string>>(
     () => ({
       'Chinese New Year Raceday': tokens.gold,
+      'Sha Tin Season Finale': tokens.cyan,
       'LONGINES HKIR': tokens.turf,
       'FWD Champions Day': tokens.blue,
       'BMW Hong Kong Derby': tokens.violet,
@@ -412,7 +414,7 @@ export function MarqueeRecordsView({
           : {
               type: 'value',
               name: 'Index (First Verified Season = 100)',
-              min: 80,
+              min: 70,
               max: 120,
               interval: 10,
               nameTextStyle: { color: tokens.textMuted, fontSize: 11 },
@@ -490,13 +492,17 @@ export function MarqueeRecordsView({
               color:
                 m.eventGroup === 'Chinese New Year Raceday'
                   ? tokens.gold
-                  : m.eventGroup === 'Royal Ascot World Pool'
-                    ? tokens.violet
-                    : m.eventGroup === 'FWD Champions Day'
-                      ? tokens.blue
-                      : m.eventGroup === 'Season Opening Raceday'
-                        ? tokens.rose
-                        : tokens.turf,
+                  : m.eventGroup === 'Sha Tin Season Finale'
+                    ? tokens.cyan
+                    : m.eventGroup === 'Happy Valley Season Finale'
+                      ? tokens.turfLight
+                      : m.eventGroup === 'Royal Ascot World Pool'
+                        ? tokens.violet
+                        : m.eventGroup === 'FWD Champions Day'
+                          ? tokens.blue
+                          : m.eventGroup === 'Season Opening Raceday'
+                            ? tokens.rose
+                            : tokens.turf,
               borderRadius: [0, 5, 5, 0],
             },
           })),
@@ -617,7 +623,7 @@ export function MarqueeRecordsView({
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <KpiCard
           label="Highest Verified Single-Day Handle"
-          value={formatBillionsHKD(topTotal?.totalTurnoverB)}
+          value={formatBillionsHKD(topTotal?.totalTurnoverB, 3)}
           sublabel={`${topTotal?.eventName ?? ''} (${topTotal?.date ?? ''})`}
           accent="turf"
           icon={<Trophy className="h-4 w-4" />}
@@ -681,8 +687,8 @@ export function MarqueeRecordsView({
         </button>
       </div>
 
-      {/* Compact 5-Fixture Peak & Latest YoY Summary Strip */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Compact 6-Fixture Peak & Latest YoY Summary Strip */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         {fixtureSummaries.map((fx) => {
           const active = groupFilter === fx.group;
           return (
@@ -690,7 +696,7 @@ export function MarqueeRecordsView({
               key={fx.group}
               type="button"
               onClick={() => setGroupFilter((prev) => (prev === fx.group ? 'ALL' : fx.group))}
-              title={active ? 'Click to show all 5 marquee fixtures' : `Click to isolate ${fx.group}`}
+              title={active ? 'Click to show all 6 marquee fixtures' : `Click to isolate ${fx.group}`}
               className={`group rounded-xl border p-3 text-left transition ${
                 active
                   ? 'border-[#004B3E] bg-[#004B3E]/8 ring-1 ring-[#004B3E]/30 dark:border-emerald-400 dark:bg-emerald-500/12 dark:ring-emerald-400/30'
@@ -741,14 +747,15 @@ export function MarqueeRecordsView({
                 )}
               </div>
 
-              <div className="mt-1.5 flex items-center justify-between border-t border-[var(--border-subtle)]/60 pt-1.5 text-[10px] text-[var(--text-secondary)]">
-                <span>
-                  Peak: <strong className="font-mono-num text-[var(--text-primary)]">{formatBillionsHKD(fx.peak?.totalTurnoverB)}</strong> ({fx.peak?.season ?? '—'})
+              <div className="mt-1.5 flex items-center justify-between gap-1 border-t border-[var(--border-subtle)]/60 pt-1.5 text-[10px] text-[var(--text-secondary)]">
+                <span className="whitespace-nowrap">
+                  Peak <strong className="font-mono-num text-[var(--text-primary)]">{formatBillionsHKD(fx.peak?.totalTurnoverB)}</strong>{' '}
+                  ({fx.peak?.season.replace(/^20/, "'") ?? '—'})
                 </span>
                 {fx.premiumVsAvg !== null && (
-                  <span className="font-mono-num font-semibold text-[#004B3E] dark:text-emerald-300">
+                  <span className="whitespace-nowrap font-mono-num font-semibold text-[#004B3E] dark:text-emerald-300">
                     {fx.premiumVsAvg >= 0 ? '+' : ''}
-                    {(fx.premiumVsAvg * 100).toFixed(0)}% vs avg
+                    {(fx.premiumVsAvg * 100).toFixed(0)}% avg
                   </span>
                 )}
               </div>
@@ -782,7 +789,7 @@ export function MarqueeRecordsView({
             <span>
               <strong>Zero-Interpolation Rule:</strong> Gaps (e.g., BMW Hong Kong Derby 2023/24) remain intentionally broken rather than estimated.
               {!isRecurringIsolated && groupFilter !== 'ALL' && (
-                <> Showing all 5 multi-season fixtures above because <em>{groupFilter}</em> has a single verified edition.</>
+                <> Showing all 6 comparable Sha Tin marquee fixtures above because <em>{groupFilter}</em> is tracked separately in the ledger below.</>
               )}
             </span>
             {isRecurringIsolated && (
@@ -791,7 +798,7 @@ export function MarqueeRecordsView({
                 onClick={() => setGroupFilter('ALL')}
                 className="font-semibold text-[#004B3E] hover:underline dark:text-emerald-400"
               >
-                Reset to All 5 Fixtures
+                Reset to All 6 Fixtures
               </button>
             )}
           </div>
