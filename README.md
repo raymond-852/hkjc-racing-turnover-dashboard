@@ -1,33 +1,25 @@
-# HKJC Racing Turnover Monitor
+# HKJC Racing Turnover Monitor (100% Verified Real Public Data)
 
-An interactive multi-perspective wagering analytics dashboard for monitoring Hong Kong Jockey Club (HKJC) racemeeting turnover across **betting pools, horse classes, race sequences, overseas simulcasts, and commingling / World Pool channels** (`2023/24 – 2026/27 YTD`).
+An interactive analytics dashboard tracking **8 seasons (`2018/19 – 2025/26`)** of Hong Kong Jockey Club (HKJC) horse racing wagering behaviour using **strictly verified official public data** from HKJC Annual Reports, HKJC Season-End Press Releases, HKJC World Pool Statistics, and Hong Kong Inland Revenue Department (IRD) Annual Reports — **with zero synthetic, modeled, or estimated numbers**.
 
-## Analytical Perspectives
+## Five Analytical Views
 
-1. **Executive & Season YoY Overview** — Season-over-season cumulative turnover pacing, monthly channel composition vs. Avg/Race liquidity, verified HKJC macro benchmarks, and dynamically computed **Betting Behaviour Shift Signals**.
-2. **Betting Pool Mix & Exotic Shift** — Two-level hierarchy spanning **4 Behavioural Tiers** (`Core Straight`, `Pair`, `Single-Race Exotics`, `Multi-Leg & Challenges`) drilling down to **14 official HKJC pools** (`WIN`, `PLA`, `QIN`, `QPL`, `FCT`, `TCE`, `TRI`, `QTT/F4 Merged`, `DBL`, `TBL`, `D-T`, `T-T`, `6UP`, `JKC/TNC`), plus Pool Momentum Matrix and Marquee/Jackpot snowball lift.
-3. **Race & Horse Class Breakdown** — Turnover volume vs. per-race depth across `Group 1–3`, `Class 1–5`, `Griffin`, and `Simulcast` races, **Field-Size Elasticity** (7–14 starters vs. handle & exotic share), within-meeting race sequence build-up (`R1 → R11`), and **Turf vs. AWT × Distance Band** liquidity heatmap.
-4. **Commingle & Simulcast / World Pool** — Structural divergence between domestic HK handle and surging inbound commingling (`23.7% → 27.1%+` of local handle), simulcast/World Pool race expansion (`368 → 492` races), host jurisdiction breakdown, and flagship World Pool fixture leaderboard.
-5. **Racemeeting Drill-Down Explorer** — Searchable, sortable ledger with venue-baseline variance badges and 3-level interactive drill-down (`Meeting → Race-by-Race → 14-Pool Breakdown`), plus one-click CSV export and an in-browser CSV/JSON uploader for ad-hoc raw files.
+1. **8-Season Channel Shift (`2018/19 – 2025/26`)** — Official season-by-season total handle, YoY growth, structural divergence between cooling domestic HK local handle (`HK$106.90B → HK$92.71B`) and surging global channels, empirical behavioural shift signals, and complete verified ledger (`N/A` where unpublished).
+2. **Commingling & World Pool Expansion** — Inbound commingling surge (`HK$18.90B → HK$34.40B`, rising from `15.7%` to `27.1%` of local handle), Simulcast & World Pool race expansion (`299 → 492` races) vs. resilient Avg Handle per Simulcast Race, global World Pool milestones, and official **Top 5 World Pool Single-Race Records**.
+3. **Attendance, Tourism & HK IRD Betting Duty Divergence** — Post-COVID crowd rebound (`1.221M → 1.824M`, `401,259` tourists) vs. falling Domestic Handle per Attendee, plus independent fiscal confirmation via **HK IRD Horse Race Betting Duty** (`HK$14.41B → HK$12.78B`) alongside the statutory `72.5%–75.0%` vs. `0%` non-local commingling duty schedule.
+4. **Verified Marquee Racedays** — Actual published single-meeting turnovers, commingling records (`CNY 2026 HK$523.56M`, `HKIR 2026 HK$511.9M / 31.5%`), and attendance across Hong Kong's flagship fixtures.
+5. **Custom Raw Data Lab** — Clean, intentionally blank bring-your-own CSV/JSON analyzer (100% client-side) for granular racemeeting, race, horse-class, and 14-pool files from commercial feeds or personal logs.
 
-## Hybrid Data Pipeline & Provenance
-
-- **Live Race-Day Collection (`scripts/fetch_hkjc_live.py`)**: Scheduled via `.github/workflows/collect-hkjc.yml` on HKJC race days to snapshot live closing pool investments & race cards from HKJC's GraphQL endpoint (`info.cld.hkjc.com/graphql/base/`). Captured records are tagged `Live GraphQL`.
-- **Verified Official Benchmarks (`data/benchmarks/hkjc_verified_seasons.json`)**: Official HKJC season-end macro anchors for `2023/24` (HK$134.75B), `2024/25` (HK$138.85B), and `2025/26` (HK$143.31B).
-- **Reconciliation ETL (`scripts/build_dataset.py` & `scripts/verify_dataset.py`)**: Zero-dependency Python ETL that merges live snapshots with macro-reconciled historical series and verifies exact equality across `Pool → Race → Meeting → Season` hierarchies.
+## Interactive Features
+- **Click-to-Enlarge Chart Lightbox (`⤢` or double-click)** with interactive zoom/pan sliders and 2× PNG download on every chart.
+- **`(i) Info` Pop-up Modal** on every chart and major table documenting Chart Objective, How to Read, Scope Boundaries, and direct clickable links to official HKJC / World Pool / HK IRD websites.
+- Light/Dark HKJC Turf & Gold executive theme + one-click CSV exports.
 
 ## Local Development
 
 ```bash
-# Install frontend dependencies
 npm install
-
-# Rebuild & verify compiled JSON datasets in public/data/
-npm run data:build
-
-# Start interactive dev server
+npm run data:verify
 npm run dev
-
-# Build production bundle
 npm run build
 ```

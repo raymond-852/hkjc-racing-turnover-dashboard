@@ -1,37 +1,21 @@
-import {
-  BookOpen,
-  Download,
-  Moon,
-  Sun,
-  Trophy,
-  Upload,
-} from 'lucide-react';
-import type { DataManifest } from '../../types/racing';
+import { BookOpen, Download, Moon, ShieldCheck, Sun, Trophy } from 'lucide-react';
 import type { ThemeMode } from '../../hooks/useTheme';
 
 interface HeaderProps {
-  manifest: DataManifest | null;
   theme: ThemeMode;
   onToggleTheme: () => void;
   onExportCsv: () => void;
-  onOpenImport: () => void;
   onOpenMethodology: () => void;
-  customMeetingsCount: number;
-  onClearCustom: () => void;
+  customRowCount: number;
 }
 
 export function Header({
-  manifest,
   theme,
   onToggleTheme,
   onExportCsv,
-  onOpenImport,
   onOpenMethodology,
-  customMeetingsCount,
-  onClearCustom,
+  customRowCount,
 }: HeaderProps) {
-  const liveCount = manifest?.liveCapturedMeetings.length ?? 0;
-
   return (
     <header className="border-b border-[var(--border-subtle)] bg-[#003D33] text-white dark:bg-[#0B1715]">
       <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
@@ -44,28 +28,21 @@ export function Header({
               <h1 className="font-display text-lg font-bold tracking-tight text-white sm:text-xl">
                 HKJC Racing Turnover Monitor
               </h1>
-              <span className="rounded-full border border-[#C8A24A]/40 bg-[#C8A24A]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#F2D58B] uppercase">
-                2023/24 – 2026/27 YTD
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-400/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-200 uppercase">
+                <ShieldCheck className="h-3 w-3" />
+                100% Verified Public Data
               </span>
-              {liveCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                  {liveCount} Live Captured
+              <span className="rounded-full border border-[#C8A24A]/40 bg-[#C8A24A]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#F2D58B] uppercase">
+                2018/19 – 2025/26
+              </span>
+              {customRowCount > 0 && (
+                <span className="rounded-full bg-violet-400/25 px-2 py-0.5 text-[10px] font-semibold text-violet-100">
+                  Custom Lab: {customRowCount} Rows
                 </span>
-              )}
-              {customMeetingsCount > 0 && (
-                <button
-                  type="button"
-                  onClick={onClearCustom}
-                  className="inline-flex items-center gap-1 rounded-full bg-violet-400/25 px-2 py-0.5 text-[10px] font-semibold text-violet-100 hover:bg-violet-400/40"
-                  title="Click to remove imported custom meetings"
-                >
-                  +{customMeetingsCount} Custom Rows ×
-                </button>
               )}
             </div>
             <p className="text-xs text-emerald-100/75">
-              Multi-Perspective Wagering &amp; Betting Behaviour Analytics · Pools · Horse Class · Simulcast · Commingling
+              Official HKJC, World Pool &amp; HK IRD Wagering Behaviour Analytics · Zero Estimated Numbers
             </p>
           </div>
         </div>
@@ -77,16 +54,7 @@ export function Header({
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-medium text-emerald-50 transition hover:bg-white/15"
           >
             <BookOpen className="h-3.5 w-3.5 text-[#E5C878]" />
-            <span>Data &amp; Sources</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenImport}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-medium text-emerald-50 transition hover:bg-white/15"
-          >
-            <Upload className="h-3.5 w-3.5 text-[#E5C878]" />
-            <span className="hidden sm:inline">Import CSV/JSON</span>
+            <span>Data Policy &amp; Sources</span>
           </button>
 
           <button
@@ -95,7 +63,7 @@ export function Header({
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#C8A24A]/50 bg-[#C8A24A]/20 px-3 py-1.5 text-xs font-semibold text-[#F8DF9C] transition hover:bg-[#C8A24A]/30"
           >
             <Download className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
+            <span className="hidden sm:inline">Export Verified CSV</span>
           </button>
 
           <button

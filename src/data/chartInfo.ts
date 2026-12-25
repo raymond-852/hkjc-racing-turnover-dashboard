@@ -1,428 +1,307 @@
 export type ChartInfoId =
-  | 'executive_signals'
-  | 'executive_pacing'
-  | 'executive_monthly'
-  | 'executive_benchmarks'
-  | 'pools_tier_evolution'
-  | 'pools_momentum_matrix'
-  | 'pools_jackpot_lift'
-  | 'races_horse_class'
-  | 'races_field_elasticity'
-  | 'races_sequence_momentum'
-  | 'races_surface_distance'
-  | 'commingle_divergence'
-  | 'commingle_expansion'
-  | 'commingle_jurisdictions'
-  | 'explorer_race_profile'
-  | 'explorer_pool_breakdown';
+  | 'channels_signals'
+  | 'channels_trajectory'
+  | 'channels_mix_divergence'
+  | 'channels_ledger'
+  | 'commingle_share_growth'
+  | 'commingle_simulcast_scaling'
+  | 'commingle_world_pool_records'
+  | 'attendance_crowd_vs_spend'
+  | 'attendance_duty_divergence'
+  | 'attendance_duty_brackets'
+  | 'marquee_handle_ranking'
+  | 'marquee_commingle_records'
+  | 'custom_lab_overview';
 
-export interface SourceLink {
+export interface OfficialSourceLink {
   label: string;
   description: string;
   url: string;
-  tag: 'Official HKJC' | 'Live API' | 'Gov / Stats';
+  tag: 'Official HKJC' | 'World Pool' | 'HK IRD Gov';
 }
 
 export interface ChartInfoSpec {
   id: ChartInfoId;
   lens: string;
   title: string;
-  provenanceKind: 'verified_macro' | 'hybrid_reconciled' | 'live_and_calibrated';
   provenanceBadge: string;
   objective: string;
   howToRead: string[];
   assumptions: string[];
-  officialSources: SourceLink[];
+  officialSources: OfficialSourceLink[];
 }
 
-const SRC_ANNUAL_REPORTS: SourceLink = {
-  label: 'HKJC Annual Reports & Financial Statements',
-  description: 'Official audited annual racing wagering turnover, local vs. commingling totals, and betting duty.',
-  url: 'https://corporate.hkjc.com/corporate/english/history-and-reports/annual-reports.aspx',
-  tag: 'Official HKJC',
-};
-
-const SRC_CORP_NEWS: SourceLink = {
+const SRC_HKJC_NEWS: OfficialSourceLink = {
   label: 'HKJC Corporate News & Season-End Press Releases',
-  description: 'Season-end reviews reporting exact 2023/24 (HK$134.75B), 2024/25 (HK$138.85B), and 2025/26 (HK$143.31B) racing handle.',
+  description: 'Official season-end reviews reporting exact racing handle, local vs. commingling splits, simulcast counts, attendance, and marquee raceday records.',
   url: 'https://corporate.hkjc.com/corporate/english/corporate-news/index.aspx',
   tag: 'Official HKJC',
 };
 
-const SRC_LOCAL_RESULTS: SourceLink = {
-  label: 'HKJC Racing Information — Local Results Archive',
-  description: 'Official per-race metadata: venue (ST/HV), horse class, distance, surface (Turf/AWT), starters, and dividends.',
-  url: 'https://racing.hkjc.com/racing/information/English/Racing/LocalResults.aspx',
+const SRC_HKJC_ANNUAL: OfficialSourceLink = {
+  label: 'HKJC Annual Reports & Financial Statements',
+  description: 'Audited annual wagering and lottery turnover summaries across 2018/19 – 2025/26.',
+  url: 'https://corporate.hkjc.com/corporate/english/history-and-reports/annual-reports.aspx',
   tag: 'Official HKJC',
 };
 
-const SRC_SIMULCAST: SourceLink = {
-  label: 'HKJC Simulcast Races Information Portal',
-  description: 'Overseas simulcast fixtures, host jurisdictions, racecards, and simulcast results.',
-  url: 'https://racing.hkjc.com/racing/information/English/Racing/Simulcast.aspx',
-  tag: 'Official HKJC',
-};
-
-const SRC_WORLD_POOL_STATS: SourceLink = {
+const SRC_WORLD_POOL_STATS: OfficialSourceLink = {
   label: 'HKJC World Pool — Key Statistics & Records',
-  description: 'Global World Pool turnover milestones, race counts per season, top World Pool days, and pool records.',
+  description: 'Official World Pool turnover milestones, overseas raceday totals, and Top 5 single-race turnover records.',
   url: 'https://worldpool.hkjc.com/en/statistics.aspx',
-  tag: 'Official HKJC',
+  tag: 'World Pool',
 };
 
-const SRC_WORLD_POOL_FIXTURES: SourceLink = {
+const SRC_WORLD_POOL_FIXTURES: OfficialSourceLink = {
   label: 'HKJC World Pool — Global Fixtures Calendar',
-  description: 'Partner racecourses and international Group 1 World Pool calendar across UK, Ireland, Australia, Japan, UAE, and South Africa.',
+  description: 'Partner racecourses and global Group 1 World Pool fixtures across UK, Ireland, Australia, Japan, UAE, and South Africa.',
   url: 'https://worldpool.hkjc.com/en/fixtures.aspx',
-  tag: 'Official HKJC',
+  tag: 'World Pool',
 };
 
-const SRC_LIVE_BETTING: SourceLink = {
-  label: 'HKJC Live Racing Pools & Pari-Mutuel Odds',
-  description: 'Official HKJC betting portal displaying live pool totals across Win, Place, Quinella, QPL, Tierce, Trio, and Merged Pools.',
-  url: 'https://bet.hkjc.com/en/racing/pwin',
-  tag: 'Official HKJC',
-};
-
-const SRC_GRAPHQL: SourceLink = {
-  label: 'HKJC Public GraphQL Endpoint (Live Race-Day Capture)',
-  description: 'Backend GraphQL endpoint queried by GitHub Actions on HKJC race days to archive closing per-race, per-pool investments.',
-  url: 'https://info.cld.hkjc.com/graphql/base/',
-  tag: 'Live API',
-};
-
-const SRC_IRD: SourceLink = {
-  label: 'HK Inland Revenue Department (IRD) Annual Reports',
-  description: 'Public Hong Kong government records of annual horse racing betting duty and macro wagering aggregates.',
+const SRC_IRD: OfficialSourceLink = {
+  label: 'Hong Kong Inland Revenue Department (IRD) Annual Reports',
+  description: 'Official HKSAR Government horse race betting duty collections (Schedule 11) and statutory progressive Net Stake Receipts tax brackets.',
   url: 'https://www.ird.gov.hk/eng/ppr/are.htm',
-  tag: 'Gov / Stats',
+  tag: 'HK IRD Gov',
+};
+
+const SRC_LOCAL_RESULTS: OfficialSourceLink = {
+  label: 'HKJC Racing Information Portal',
+  description: 'Official local & simulcast racecards, horse classes, runners, and official pool dividends.',
+  url: 'https://racing.hkjc.com/',
+  tag: 'Official HKJC',
 };
 
 export const CHART_INFO_REGISTRY: Record<ChartInfoId, ChartInfoSpec> = {
-  executive_signals: {
-    id: 'executive_signals',
-    lens: 'Executive & YoY',
-    title: 'Automated Betting Behaviour Shift Signals',
-    provenanceKind: 'hybrid_reconciled',
-    provenanceBadge: 'Hybrid · Macro Verified + Granular Calibrated',
+  channels_signals: {
+    id: 'channels_signals',
+    lens: '8-Season Channel Shift',
+    title: 'Empirical Betting Behaviour Shift Signals',
+    provenanceBadge: '100% Verified Official Data',
     objective:
-      'Automatically surfaces the four highest-signal structural shifts in betting behaviour inside your currently filtered slice — highlighting commingling momentum, pool-mix migration, simulcast footprint, and field-size liquidity elasticity without manual scanning.',
+      'Summarizes the four strongest empirical shifts observed strictly in verified HKJC, World Pool, and HK IRD datasets across the selected season window — with zero modeled or estimated inputs.',
     howToRead: [
-      'When 2+ seasons are visible, Commingling & Pool Mix cards compare the earliest visible season against the latest visible season in basis points (100 bps = 1.00 percentage point).',
-      'When filtered to a single season, signals automatically switch to within-season benchmarks (Marquee vs. Standard fixture lift and Core Straight vs. Pair balance).',
-      'Field-Size Liquidity Elasticity compares average handle and Pair+Exotic share on 12–14 runner fields versus ≤9 runner fields.',
+      'Each card compares verified official endpoints inside your selected time window (8-Season, Post-COVID 4-Season, or Recent 3-Season).',
+      'Percentage-point (pp) shifts highlight structural share reallocation rather than headline dollar growth alone.',
     ],
     assumptions: [
-      'Commingling and Simulcast macro trends reconcile directly to published HKJC season-end figures for 2023/24–2025/26.',
-      'Historical pool-share shifts and field-size elasticity reflect domain-calibrated historical splits until live GraphQL captures accumulate across multiple seasons.',
-      'All four cards recompute dynamically whenever you change Season, Venue, Meeting Type, or Channel in the top filter bar.',
+      'Zero interpolation is performed: calculations automatically use only seasons where the relevant official figure was published.',
+      'Where an older season lacks a sub-channel split (e.g., 2019/20 Local HK sub-total), that season is omitted from that specific ratio rather than guessed.',
     ],
-    officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_WORLD_POOL_STATS],
+    officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL, SRC_IRD],
   },
 
-  executive_pacing: {
-    id: 'executive_pacing',
-    lens: 'Executive & YoY',
-    title: 'Season-over-Season Cumulative Turnover Pacing',
-    provenanceKind: 'hybrid_reconciled',
-    provenanceBadge: 'Reconciled to Official HKJC Season Totals',
+  channels_trajectory: {
+    id: 'channels_trajectory',
+    lens: '8-Season Channel Shift',
+    title: '8-Season HKJC Total Racing Turnover & YoY Growth',
+    provenanceBadge: '100% Verified Official Data',
     objective:
-      'Compares cumulative wagering trajectory across seasons on a like-for-like meeting-index basis (#1 to #136+), letting you immediately spot whether the current season (2026/27 YTD) is pacing ahead of or behind prior seasons at the same point in the calendar.',
+      'Tracks the complete 8-season wagering arc from pre-COVID (2018/19) through pandemic off-course surges (2020/21–2022/23), post-pandemic macro adjustment (2023/24), and the global commingling/simulcast rebound (2024/25–2025/26).',
     howToRead: [
-      'X-axis tracks chronological meeting sequence index within each season (combining local meetings and simulcast days in the active filter).',
-      'Y-axis shows cumulative turnover in HK$ billions for the active channel (All, HK Local Only, or Commingling/WP Only).',
-      'Steeper slope sections mark marquee calendar clusters (HKIR in Dec, CNY in Jan/Feb, Derby in Mar, Champions Day in Apr, Royal Ascot in Jun).',
+      'Turf Green bars (left axis, HK$B) show exact official racing season turnover.',
+      'Gold line (right axis, %) plots year-over-year percentage growth rate.',
     ],
     assumptions: [
-      'Completed season endpoints (2023/24 HK$134.75B, 2024/25 HK$138.85B, 2025/26 HK$143.31B) match official HKJC season-end announcements within < HK$0.01B.',
-      '2026/27 YTD covers Sep–Dec 2026 (~31 local meetings + 16 simulcast days) and automatically incorporates live GraphQL captures as new race days are archived.',
-      'Because 2025/26 expanded simulcast days (48 days vs. 37 in 2024/25), the total meeting index extends further when Simulcast is included.',
+      'All figures are HKJC racing season totals (September–July, 88 local meetings per season), which differ slightly from HKJC’s July–June financial year reporting.',
+      'No projections or estimated current-season YTD totals are added to the chart.',
     ],
-    officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_LOCAL_RESULTS],
+    officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL],
   },
 
-  executive_monthly: {
-    id: 'executive_monthly',
-    lens: 'Executive & YoY',
-    title: 'Monthly Handle Composition & Unit Liquidity (Avg / Race)',
-    provenanceKind: 'hybrid_reconciled',
-    provenanceBadge: 'Hybrid · Macro Verified + Monthly Calibrated',
+  channels_mix_divergence: {
+    id: 'channels_mix_divergence',
+    lens: '8-Season Channel Shift',
+    title: 'Channel Structural Divergence: Domestic Local HK vs. Global Growth Engines',
+    provenanceBadge: '100% Verified Official Data',
     objective:
-      'Separates volume growth driven by adding more fixtures/races from true organic depth per race, while decomposing monthly handle across HKJC’s four commercial revenue channels.',
+      'Exposes the core behavioural shift in Hong Kong horse racing: domestic HK customer betting on local races peaked at HK$106.90B (2020/21) and has cooled to HK$92.71B (-13.3%), while Inbound Commingling and Simulcast/World Pool drove 100% of recent net growth.',
     howToRead: [
-      'Stacked bars (left axis, HK$B) split monthly handle into Local HK, Local Commingling, Simulcast HK, and World Pool Commingling.',
-      'Overlay line (right axis, HK$M) plots Avg Turnover per Race — rising bars with a flat or falling line indicate calendar expansion rather than higher per-race liquidity.',
-      'Off-season summer months (late July–August) show Simulcast-only bars while HK tracks rest between seasons.',
+      'Compare the declining/flat Turf Green line (Local HK Customers) against the rising Gold (Inbound Commingling) and Blue (Simulcast + World Pool) lines.',
+      '2019/20 Local HK is intentionally left as a gap because HKJC’s 2019/20 public recap reported total handle, commingling, and simulcast without an audited standalone Local HK split.',
     ],
     assumptions: [
-      'Monthly channel stacks sum exactly to verified official annual channel totals for completed seasons.',
-      'When Channel is filtered to "HK Local" or "Commingling / WP", only the corresponding channel bars and unit-liquidity line are displayed.',
-      'Individual meeting dates follow authentic HKJC Wednesday (HV/ST Night) and weekend (ST Day) cadences plus major global simulcast months.',
+      'Simulcast + World Pool combines HK outbound simulcast bets and World Pool commingling turnover where reported.',
+      'Every plotted data point comes directly from official HKJC season-end press releases and Annual Reports.',
     ],
-    officialSources: [SRC_CORP_NEWS, SRC_WORLD_POOL_STATS, SRC_SIMULCAST],
+    officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL, SRC_WORLD_POOL_STATS],
   },
 
-  executive_benchmarks: {
-    id: 'executive_benchmarks',
-    lens: 'Executive & YoY',
-    title: 'HKJC Season Macro Benchmarks (2023/24 – 2026/27 YTD)',
-    provenanceKind: 'verified_macro',
-    provenanceBadge: 'Verified Official HKJC Figures (23/24–25/26)',
+  channels_ledger: {
+    id: 'channels_ledger',
+    lens: '8-Season Channel Shift',
+    title: 'Complete Verified Official Season Ledger (2018/19 – 2025/26)',
+    provenanceBadge: '100% Verified Official Data',
     objective:
-      'Provides the authoritative official HKJC season-end reference ledger anchoring the entire dashboard, making it easy to verify headline totals, domestic vs. commingling split, and simulcast growth at a glance.',
+      'Provides the transparent, auditable master table of every verified official metric across all 8 seasons so analysts can inspect exact raw numbers alongside explicit N/A cells where HKJC or IRD did not publish a breakdown.',
     howToRead: [
-      'Total = Local HK + Local Commingling + Simulcast HK + World Pool Commingling.',
-      'CM % reflects Inbound Commingling as a share of Local Racing handle (Local CM ÷ [Local HK + Local CM]).',
-      'Source badge distinguishes Verified Public official HKJC totals (2023/24–2025/26) from 2026/27 YTD benchmark tracking.',
+      'Every numeric cell is an actual published figure from HKJC or HK IRD.',
+      'N/A cells denote metrics not published in official releases for that season (never filled with estimates).',
     ],
     assumptions: [
-      '2023/24 (HK$134.75B), 2024/25 (HK$138.85B), and 2025/26 (HK$143.31B) figures are sourced from HKJC season-end press releases and Annual Reports.',
-      'Minor HK$0.01B rounding harmonization is applied on 2024/25 simulcast subcomponents (10.86B + 2.25B = 13.11B) so sub-channels sum identically to the published HK$138.85B headline.',
-      'Macro table remains visible as a steady reference anchor regardless of granular venue/meeting-type filters.',
+      'Minor HK$0.01B–0.1B differences between headline totals and 1-decimal sub-channel sums in earlier seasons (e.g., 2020/21–2022/23) reflect HKJC’s published rounding precision.',
     ],
-    officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_IRD],
+    officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL, SRC_IRD],
   },
 
-  pools_tier_evolution: {
-    id: 'pools_tier_evolution',
-    lens: 'Betting Pool Mix',
-    title: 'Behavioural Tier Share Evolution (100% Mix)',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Live GraphQL + Calibrated Historical Mix',
+  commingle_share_growth: {
+    id: 'commingle_share_growth',
+    lens: 'Commingling & World Pool',
+    title: 'Inbound Commingling Volume & Share of Local Racing Handle',
+    provenanceBadge: '100% Verified Official Data',
     objective:
-      'Reveals macro shifts in punter risk appetite across seasons by grouping all 14 official HKJC pools into four intuitive behavioural tiers: Core Straight (Win/Place), Pair (QIN/QPL), Single-Race Exotics (FCT/TCE/TRI/QTT-F4), and Multi-Leg & Challenges.',
+      'Quantifies how international pari-mutuel liquidity from 70+ overseas partners across 26 countries has grown from a 15.7% supplement (2018/19) into 27.1% of all Hong Kong local racing handle (2025/26).',
     howToRead: [
-      'Each bar normalizes filtered season turnover to 100%, removing total handle growth noise so pure mix shifts stand out.',
-      'Compare Pair (Gold) vs. Single-Race Exotics (Blue) and Core Straight (Turf Green) to track whether customers are moving toward higher-payout exotics or simpler straight bets.',
-      'Use the Channel toggle (HK Local vs. Commingling / WP) to observe how overseas World Pool customers skew far more heavily toward Win/Place than domestic HK Quinella bettors.',
+      'Gold bars (left axis, HK$B) show exact annual Inbound Commingling turnover on HK races.',
+      'Rose line (right axis, %) plots Commingling ÷ (Local HK + Local Commingling) for every season with both figures published.',
     ],
     assumptions: [
-      'HKJC does not publicly archive historical per-pool turnover by channel; historical 2023/24–2025/26 pool shares are domain-calibrated to authentic HK local vs. commingling pool preferences and bottom-up reconciled to official totals.',
-      'Live race-day captures from HKJC GraphQL (info.cld.hkjc.com) record actual closing investments across all 14 pools going forward.',
-      'Quartet and First 4 share a single merged liquidity pool (QTT_F4) and are deduplicated by mergedPoolId during live capture.',
+      '2019/20 share % is omitted (gap) because standalone Local HK turnover is not transcribed for 2019/20; its verified commingling volume (HK$23.58B) is plotted.',
+      'Inbound commingling reflects bets placed via overseas partner operators pooled directly into HKJC’s local pools.',
     ],
-    officialSources: [SRC_LIVE_BETTING, SRC_GRAPHQL, SRC_WORLD_POOL_STATS],
+    officialSources: [SRC_HKJC_NEWS, SRC_WORLD_POOL_STATS],
   },
 
-  pools_momentum_matrix: {
-    id: 'pools_momentum_matrix',
-    lens: 'Betting Pool Mix',
-    title: 'Pool Momentum Matrix (Share % vs. Share Shift in bps)',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Live GraphQL + Calibrated Historical Mix',
+  commingle_simulcast_scaling: {
+    id: 'commingle_simulcast_scaling',
+    lens: 'Commingling & World Pool',
+    title: 'Simulcast & World Pool Calendar Expansion vs. Avg Handle / Race',
+    provenanceBadge: '100% Verified Official Data',
     objective:
-      'Maps all 14 individual HKJC betting pools simultaneously by scale (Share %) and directional momentum (Share Shift in basis points) to pinpoint which specific bet types are gaining or losing wallet share.',
+      'Tests a critical wagering-behaviour question: as HKSAR approved expanding simulcast races from 299 (2022/23) to 492 (2025/26), did adding more overseas races dilute betting per race or sustain unit liquidity?',
     howToRead: [
-      'X-axis = average share of total handle; Y-axis = share change (in bps) from earliest to latest season in the active filter.',
-      'Bubble area scales with cumulative HK$ handle; bubble color maps to its Behavioural Tier.',
-      'Upper-right bubbles are expanding flagship pools; upper-left bubbles (such as Forecast and QTT/F4) are fast-growing challengers; lower-right bubbles indicate mature pools experiencing gradual share erosion.',
-      'Hover over any small (<2.5% share) multi-leg bubble to view its exact label, handle, and bps shift.',
+      'Blue & Violet bars (left axis) track official Simulcast race counts and World Pool race counts.',
+      'Gold line (right axis, HK$M) plots Total Simulcast Turnover ÷ Simulcast Races — demonstrating that unit handle held firmly around HK$33M–HK$39M/race despite +64.5% race volume expansion.',
     ],
     assumptions: [
-      'When filtered to a single season, Share Shift evaluates to 0 bps because there is no prior season in the active slice; select "All Seasons" to inspect multi-season momentum.',
-      'Multi-leg pools (DBL, TBL, D-T, T-T, 6UP) and Challenges (JKC/TNC) are attributed across their constituent races in proportion to leg participation.',
+      'Restricted to 2022/23–2025/26 where HKJC published exact annual Simulcast and World Pool race counts.',
+      '2024/25 marked the first season in which all 12 Hong Kong Group 1 races were integrated into World Pool.',
     ],
-    officialSources: [SRC_LIVE_BETTING, SRC_GRAPHQL, SRC_CORP_NEWS],
+    officialSources: [SRC_HKJC_NEWS, SRC_WORLD_POOL_STATS, SRC_WORLD_POOL_FIXTURES],
   },
 
-  pools_jackpot_lift: {
-    id: 'pools_jackpot_lift',
-    lens: 'Betting Pool Mix',
-    title: 'Jackpot & Marquee Snowball Lift',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Live GraphQL + Calibrated Historical Mix',
+  commingle_world_pool_records: {
+    id: 'commingle_world_pool_records',
+    lens: 'Commingling & World Pool',
+    title: 'Official Top 5 World Pool Single-Race Turnover Records',
+    provenanceBadge: '100% Verified World Pool Records',
     objective:
-      'Measures how strongly top-up jackpots, snowballs, and marquee trophy days amplify per-race demand in high-variance exotic and multi-leg pools (QTT/F4 Merged, Triple Trio, Six Up, and Tierce) compared with routine cards.',
+      'Highlights which global Group 1 races achieve peak international pari-mutuel liquidity — notably revealing the massive "Hong Kong Star Effect" when top HK horses (Ka Ying Rising, Wellington) travel overseas.',
     howToRead: [
-      'Compares Average Turnover per Race (HK$M) on Marquee / Jackpot cards (Gold) against Regular meetings (Slate).',
-      'Larger relative gaps indicate pools whose wagering elasticity relies heavily on jackpot promotions and holiday crowds rather than baseline weekday demand.',
+      'Horizontal bars plot exact single-race World Pool turnover in HK$ millions published by worldpool.hkjc.com.',
+      'Notice how Randwick’s 2025 The Everest (HK$83.02M) shattered the prior Ascot record by +25.4% when Hong Kong champion Ka Ying Rising competed.',
     ],
     assumptions: [
-      'Marquee / Jackpot cards include Opening Day, National Day, HKIR, New Year, Chinese New Year, BMW HK Derby, FWD Champions Day, Season Finale, and periodic Triple Trio / Six Up snowball nights.',
-      'Per-race averages divide pool volume by total races on those meetings so 8-race Happy Valley cards and 11-race Sha Tin marquee cards remain directly comparable.',
+      'Figures reflect total combined global World Pool turnover on that single race across all participating partner jurisdictions.',
     ],
-    officialSources: [SRC_LIVE_BETTING, SRC_CORP_NEWS, SRC_LOCAL_RESULTS],
+    officialSources: [SRC_WORLD_POOL_STATS, SRC_WORLD_POOL_FIXTURES],
   },
 
-  races_horse_class: {
-    id: 'races_horse_class',
-    lens: 'Race & Horse Class',
-    title: 'Turnover by Horse Class (Total Volume vs. Avg / Race)',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Official Race Class Taxonomy + Reconciled Handle',
+  attendance_crowd_vs_spend: {
+    id: 'attendance_crowd_vs_spend',
+    lens: 'Attendance & Betting Duty',
+    title: 'On-Course Crowd Rebound vs. Domestic Handle per Attendee',
+    provenanceBadge: '100% Verified Official Data',
     objective:
-      'Contrasts commercial workhorse classes (Class 3 & Class 4 handicaps that generate the largest total seasonal volume) against flagship prestige races (Group 1 & Group 2 events that command the highest per-race liquidity).',
+      'Reveals a major post-pandemic behavioural divergence: total racecourse attendance rebounded +49.4% (1.221M → 1.824M, powered by 401,259 tourists in 2025/26), while Local HK turnover per attendee fell from HK$85.2K to HK$50.8K.',
     howToRead: [
-      'Horizontal bars (bottom axis, HK$B) show cumulative seasonal turnover contributed by each horse class.',
-      'Gold diamonds (top axis, HK$M) mark average turnover per individual race — revealing the steep unit-liquidity premium on Group 1 races.',
-      'Separates local HK classes (Group 1–3, Class 1–5, Griffin) from overseas Simulcast classes (Simulcast G1, G2/G3, Listed/Hcp).',
+      'Turf Green bars (left axis, Millions) show total combined Sha Tin + Happy Valley seasonal attendance.',
+      'Gold line (right axis, HK$K) divides total Local HK Customer Turnover by seasonal Attendance — a proxy for domestic wagering intensity per racecourse visit.',
     ],
     assumptions: [
-      'Class classifications follow official HKJC race grading (Group 1/2/3, Class 1–5, Griffin) as published on racing.hkjc.com racecards and results.',
-      'In live-captured GraphQL snapshots, horseClass is ingested verbatim from raceClass_en.',
-      'Historical per-race allocations are bottom-up reconciled so the sum across all classes equals exact verified seasonal totals.',
+      'Domestic Handle per Attendee is a macro ratio (Total Local HK Handle ÷ On-Course Attendance); it includes off-course/digital domestic bets and therefore measures overall domestic spend intensity relative to physical crowd size, not strictly cash wagered on-course.',
+      'Plotted for 2022/23–2025/26 where official full-season attendance figures are published.',
     ],
-    officialSources: [SRC_LOCAL_RESULTS, SRC_SIMULCAST, SRC_GRAPHQL],
+    officialSources: [SRC_HKJC_NEWS, SRC_HKJC_ANNUAL],
   },
 
-  races_field_elasticity: {
-    id: 'races_field_elasticity',
-    lens: 'Race & Horse Class',
-    title: 'Field-Size Elasticity & Exotic Pool Engagement',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Official Runner Counts + Calibrated Liquidity Model',
+  attendance_duty_divergence: {
+    id: 'attendance_duty_divergence',
+    lens: 'Attendance & Betting Duty',
+    title: 'Fiscal Decoupling: HKJC Total Handle vs. HK IRD Horse Race Betting Duty',
+    provenanceBadge: '100% Verified HKJC + HK IRD Data',
     objective:
-      'Quantifies the direct relationship between starter count (field size) and betting behaviour — demonstrating how fuller 12–14 runner fields boost both total wagering volume and punter migration into Pair & Exotic pools.',
+      'Provides independent government-verified proof of the shift from domestic to cross-border wagering: HK IRD betting duty fell -11.3% (HK$14.41B in FY21/22 → HK$12.78B in FY24/25) even as HKJC total handle stayed near record levels.',
     howToRead: [
-      'Blue bars (left axis, HK$M) plot average total turnover per race for each starter count from 7 to 14 runners.',
-      'Gold line (right axis, %) tracks combined Pair (QIN/QPL) + Single-Race Exotic (FCT/TCE/TRI/QTT-F4) share of race handle.',
-      'A rising gold line confirms that deeper fields create richer payout combinations that attract exotic wagering rather than plain Win/Place bets.',
+      'Blue bars (left axis, HK$B) plot actual Horse Race Betting Duty collected by the Hong Kong Inland Revenue Department (IRD).',
+      'Gold line (right axis, %) plots Effective Duty-to-Total-Turnover Ratio (IRD Duty ÷ HKJC Total Turnover), declining as 0%-dutiable overseas commingling captures a larger share of total handle.',
     ],
     assumptions: [
-      'Starter counts exclude scratched/withdrawn runners (in live GraphQL capture, only active runners are counted).',
-      'Happy Valley turf and Sha Tin AWT races cap at 12 starters, whereas Sha Tin turf races extend up to 14 starters — so 13–14 runner buckets reflect Sha Tin turf & overseas simulcast cards.',
-      'Small fields (<7 runners) are clamped into the lowest displayed bucket when present so outliers do not distort the elasticity curve.',
+      'HK IRD reports on the HKSAR fiscal year (April–March), whereas HKJC reports on the racing season (September–July); year-over-year directional trends remain directly aligned.',
+      'FY2019/20 (not transcribed) and FY2025/26 (pending IRD publication) are omitted cleanly rather than estimated.',
     ],
-    officialSources: [SRC_LOCAL_RESULTS, SRC_LIVE_BETTING, SRC_GRAPHQL],
+    officialSources: [SRC_IRD, SRC_HKJC_ANNUAL],
   },
 
-  races_sequence_momentum: {
-    id: 'races_sequence_momentum',
-    lens: 'Race & Horse Class',
-    title: 'Within-Meeting Race Sequence Momentum (R1 → R11)',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Live GraphQL + Calibrated Card Profile',
+  attendance_duty_brackets: {
+    id: 'attendance_duty_brackets',
+    lens: 'Attendance & Betting Duty',
+    title: 'Statutory HK Horse Racing Betting Duty Structure',
+    provenanceBadge: '100% Verified HK IRD Ordinance',
     objective:
-      'Tracks how wagering liquidity builds from Race 1 through the closing race across Sha Tin, Happy Valley, and Simulcast cards — revealing late-card bankroll recycling, feature-race peaks, and Six Up / Double climax effects.',
+      'Explains the statutory tax mechanics behind the fiscal divergence chart: why a HK$1B shift from domestic local bets to overseas inbound commingling leaves HKJC headline turnover unchanged while reducing HKSAR betting duty.',
     howToRead: [
-      'X-axis represents race sequence order within a meeting (R1 through R11); Y-axis shows average turnover per race (HK$M).',
-      'Compare Sha Tin (Turf Green), Happy Valley (Gold), and Simulcast (Blue) slopes to spot differences in peak card timing.',
-      'Happy Valley typically runs 8–9 race cards, while Sha Tin runs 10–11 race cards on weekends and marquee days.',
+      'Local bets on local HK races pay progressive rates of 72.5% to 75.0% on Net Stake Receipts.',
+      'Local bets on overseas simulcast races pay a flat 72.5% on Net Stake Receipts.',
+      'Non-local inbound commingling bets on HK races are 0% (not chargeable to HK betting duty).',
     ],
     assumptions: [
-      'Races numbered above 11 (rare extended overseas simulcast cards) are omitted from this chart to preserve clean R1–R11 alignment.',
-      'Within-meeting ramp reflects authentic HKJC card programming (Class 5/Griffin openers early, Group/Cup features mid-late, competitive Class 2/3 handicaps closing the card).',
+      'Net Stake Receipts = Total bets minus total dividends and rebates (per Betting Duty Amendment Ordinance 2006).',
     ],
-    officialSources: [SRC_LOCAL_RESULTS, SRC_LIVE_BETTING, SRC_GRAPHQL],
+    officialSources: [SRC_IRD],
   },
 
-  races_surface_distance: {
-    id: 'races_surface_distance',
-    lens: 'Race & Horse Class',
-    title: 'Surface & Distance Band Liquidity Matrix',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Official Track Metadata + Reconciled Handle',
+  marquee_handle_ranking: {
+    id: 'marquee_handle_ranking',
+    lens: 'Verified Marquee Racedays',
+    title: 'Verified Marquee Single-Raceday Total Turnover Benchmarks',
+    provenanceBadge: '100% Verified Published Actuals',
     objective:
-      'Identifies which combinations of racing surface (Turf vs. All-Weather Track / Dirt) and trip distance band attract the deepest average wagering liquidity per race.',
+      'Compares actual reported turnover across Hong Kong’s premier flagship fixtures (Chinese New Year, FWD Champions Day, LONGINES HKIR, BMW HK Derby, HKSAR Reunification Day, Opening Day, and Royal Ascot World Pool) to track event-level demand trends.',
     howToRead: [
-      'Rows separate Turf from All-Weather Track (AWT / Dirt); columns bucket distances into Sprint (≤1200m), Mile (1400–1650m), Middle (1800–2000m), and Staying (≥2200m).',
-      'Darker emerald/gold cells indicate higher average handle per race (HK$M); hover any cell to inspect exact race sample size.',
-      '"—" denotes surface/distance combinations not staged in HKJC programming (e.g., AWT Staying ≥2200m).',
+      'Bars rank verified actual single-meeting turnovers in HK$ billions (note Royal Ascot 2025 reflects its 5-day World Pool cumulative total of HK$1.574B).',
+      'Compare multi-year entries of the same fixture (e.g., HKIR 2022–2026 or CNY 2025–2026) to spot headline stability vs. commingling share shifts.',
     ],
     assumptions: [
-      'In Hong Kong local racing, All-Weather Track races are staged exclusively at Sha Tin over 1200m, 1650m, and 1800m.',
-      'Overseas dirt/synthetic simulcast races are grouped into the AWT row when Simulcast is included in the active venue filter.',
+      'Only fixtures with explicitly verified public turnover reports are included; unreported regular meetings are not fabricated.',
+      'Some fixtures report exact rounded press milestones (e.g., "exceeded HK$1.70B" for 2025 BMW HK Derby) — exact context is preserved in the notes column.',
     ],
-    officialSources: [SRC_LOCAL_RESULTS, SRC_SIMULCAST],
+    officialSources: [SRC_HKJC_NEWS, SRC_WORLD_POOL_STATS, SRC_LOCAL_RESULTS],
   },
 
-  commingle_divergence: {
-    id: 'commingle_divergence',
-    lens: 'Commingle & Simulcast',
-    title: 'Structural Divergence: Local HK vs. Commingling & Simulcast',
-    provenanceKind: 'verified_macro',
-    provenanceBadge: 'Verified Official HKJC Season Totals (23/24–25/26)',
+  marquee_commingle_records: {
+    id: 'marquee_commingle_records',
+    lens: 'Verified Marquee Racedays',
+    title: 'Verified Single-Meeting Commingling Records & Share %',
+    provenanceBadge: '100% Verified Published Actuals',
     objective:
-      'Highlights the single most important multi-season structural trend in HKJC racing: domestic HK customer handle on local races has plateaued around ~HK$93B, while total handle growth has been propelled by surging inbound commingling and expanded overseas simulcasts.',
+      'Demonstrates the rapid acceleration of global commingling on marquee days — crossing HK$500M in a single meeting for the first time at CNY 2025 (HK$510.4M) and breaking records again at CNY 2026 (HK$523.56M) and HKIR 2026 (HK$511.9M, 31.5% of total day handle).',
     howToRead: [
-      'Grouped bars (left axis, HK$B) compare Local HK Customers, Inbound Commingling on HK races, and Simulcast + World Pool across seasons.',
-      'Rose line (right axis, %) tracks Inbound Commingling as a percentage of total Local Racing handle (23.7% → 25.3% → 27.1% → 28.5% YTD).',
-      '2026/27 (YTD) bars reflect partial season-to-date volume (Sep–Dec 2026), while its % share line is directly comparable to full seasons.',
+      'Gold bars (left axis, HK$M) plot exact single-meeting commingling turnover.',
+      'Turf Green markers/line (right axis, %) show commingling’s share of that day’s total turnover — jumping from 25.3% at HKIR 2023 to 31.5% at HKIR 2026.',
     ],
     assumptions: [
-      '2023/24, 2024/25, and 2025/26 figures are exact verified official HKJC season-end numbers published in HKJC corporate press releases and Annual Reports.',
-      'Commingling partners span 70+ overseas wagering operators across 26+ jurisdictions worldwide.',
+      'Only marquee meetings where HKJC publicly disclosed both exact total handle and exact commingling handle are plotted.',
     ],
-    officialSources: [SRC_CORP_NEWS, SRC_ANNUAL_REPORTS, SRC_WORLD_POOL_STATS],
+    officialSources: [SRC_HKJC_NEWS, SRC_WORLD_POOL_STATS],
   },
 
-  commingle_expansion: {
-    id: 'commingle_expansion',
-    lens: 'Commingle & Simulcast',
-    title: 'Simulcast & World Pool Calendar Expansion vs. Unit Handle',
-    provenanceKind: 'verified_macro',
-    provenanceBadge: 'Verified Official HKJC Simulcast & WP Counts',
+  custom_lab_overview: {
+    id: 'custom_lab_overview',
+    lens: 'Custom Raw Data Lab',
+    title: 'Bring-Your-Own Real Data Granular Analyzer',
+    provenanceBadge: '100% User-Uploaded Raw Data',
     objective:
-      'Evaluates whether HKJC’s rapid expansion of overseas simulcast days and World Pool races (backed by HKSAR government approvals) dilutes or sustains average handle per simulcast race.',
+      'Provides a clean, zero-fake-data environment to analyze granular racemeeting, individual race, horse class, and 14-pool turnover whenever you upload your own real CSV or JSON export (e.g., from a commercial vendor like Renavon/Horsorion or personal race-day logs).',
     howToRead: [
-      'Blue bars = total Simulcast races; Violet bars = World Pool races (left axis).',
-      'Gold line (right axis, HK$M) plots average combined turnover per simulcast race — steady or rising unit handle alongside higher race counts confirms healthy incremental demand rather than cannibalization.',
+      'Download the CSV template to see supported columns (date, venue, raceNo, horseClass, totalTurnoverHKD, localHkTurnoverHKD, commingleTurnoverHKD, and WIN..JKC_TNC pools).',
+      'All charts in this tab remain completely empty until you drop in a file — ensuring zero estimated numbers ever enter the dashboard.',
     ],
     assumptions: [
-      'Official HKJC race counts: 368 simulcast / 258 World Pool races (2023/24), 393 / 296 (2024/25, including all 12 HK G1s), and 492 / 397 (2025/26).',
-      '2026/27 YTD shows season-to-date fixtures completed through Dec 2026.',
-      'World Pool race counts include both overseas World Pool fixtures and HK flagship G1 World Pool races.',
+      'Files are parsed strictly client-side in your browser and never uploaded to any external server.',
+      'Pool charts appear automatically only if your uploaded file contains non-zero betting pool columns.',
     ],
-    officialSources: [SRC_WORLD_POOL_STATS, SRC_WORLD_POOL_FIXTURES, SRC_CORP_NEWS],
-  },
-
-  commingle_jurisdictions: {
-    id: 'commingle_jurisdictions',
-    lens: 'Commingle & Simulcast',
-    title: 'Simulcast Turnover by Host Jurisdiction',
-    provenanceKind: 'hybrid_reconciled',
-    provenanceBadge: 'Official Calendar + Reconciled Jurisdiction Split',
-    objective:
-      'Compares wagering appetite across overseas host racing jurisdictions (UK/Ireland, Australia, Japan, France, UAE/Middle East, USA, South Africa) and distinguishes HK outbound betting from global World Pool commingling liquidity.',
-    howToRead: [
-      'Stacked horizontal bars (HK$B) split each host region into HK Outbound Simulcast handle (Blue) and World Pool Commingling (Gold).',
-      'Regions with larger Gold segments (e.g., UK/Ireland Royal Ascot, Australia Melbourne Cup / Everest, UAE Dubai World Cup) benefit heavily from multi-jurisdiction World Pool participation.',
-    ],
-    assumptions: [
-      'Only Overseas Simulcast meetings appear in this chart (select "All Venues" or "Overseas Simulcast" in the top filter bar).',
-      'Jurisdiction-level totals are calibrated from major HKJC simulcast calendar events and reconciled exactly to official annual Simulcast HK and World Pool totals.',
-    ],
-    officialSources: [SRC_WORLD_POOL_FIXTURES, SRC_SIMULCAST, SRC_WORLD_POOL_STATS],
-  },
-
-  explorer_race_profile: {
-    id: 'explorer_race_profile',
-    lens: 'Meeting Explorer',
-    title: 'Level 2 · Race-by-Race Turnover Profile',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Interactive Meeting → Race Drill-Down',
-    objective:
-      'Inspects wagering distribution across every single race of a chosen racemeeting — isolating feature Group 1 spikes, weak small-field openers, or unexpected mid-card drops vs. typical card progression.',
-    howToRead: [
-      'Each bar represents one race (R1 to R11) in HK$M for the selected channel.',
-      'Gold bar = currently selected race inspected in Level 3 below; Purple bar = Group 1 feature race; Turf Green = standard race.',
-      'Click any bar or race pill to update the Level 3 14-Pool Breakdown immediately.',
-    ],
-    assumptions: [
-      'Live-captured meetings display actual closing GraphQL investments per race; historical meetings display macro-reconciled race profiles.',
-      'Custom uploaded CSV/JSON files that only supply meeting-level totals display their 14-pool mix directly in Level 3 without synthetic race rows.',
-    ],
-    officialSources: [SRC_LOCAL_RESULTS, SRC_LIVE_BETTING, SRC_GRAPHQL],
-  },
-
-  explorer_pool_breakdown: {
-    id: 'explorer_pool_breakdown',
-    lens: 'Meeting Explorer',
-    title: 'Level 3 · Race / Meeting 14-Pool Breakdown',
-    provenanceKind: 'live_and_calibrated',
-    provenanceBadge: 'Exact 14-Pool Pari-Mutuel Decomposition',
-    objective:
-      'Exposes the exact 14-pool pari-mutuel investment mix of a single race (or uploaded meeting) — allowing granular comparison of Win/Place vs. Quinella/QPL vs. Exotics/Merged Pool vs. Multi-Leg liquidity on specific horse classes and field sizes.',
-    howToRead: [
-      'Horizontal bars are ranked from largest to smallest pool (HK$M) and color-coded by Behavioural Tier (Turf Green = Core Straight, Gold = Pair, Blue = Single-Race Exotic, Purple = Multi-Leg).',
-      'Subtitle displays the selected race’s Horse Class, Surface, Distance, Starter Count, Total Handle, and Commingling Share %.',
-      'Use the Channel toggle in the top filter bar to scale pool liquidity by HK Local vs. Commingling share.',
-    ],
-    assumptions: [
-      'Sum of all 14 pools equals the race’s total turnover to the exact HK dollar (verified automatically by scripts/verify_dataset.py).',
-      'QTT_F4 represents HKJC’s consolidated Quartet & First 4 Merged Pool.',
-      'Because HKJC GraphQL reports combined local+commingled closing pool totals on race days, live-captured channel splits use the season’s latest benchmark commingling ratio until official HKJC season-end figures are released.',
-    ],
-    officialSources: [SRC_LIVE_BETTING, SRC_GRAPHQL, SRC_LOCAL_RESULTS],
+    officialSources: [SRC_LOCAL_RESULTS, SRC_HKJC_NEWS],
   },
 };

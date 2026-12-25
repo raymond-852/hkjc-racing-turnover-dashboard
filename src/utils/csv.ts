@@ -1,72 +1,109 @@
 import {
   ALL_POOL_CODES,
-  type MeetingRecord,
+  type CustomRawRow,
   type PoolCode,
-  type PoolTotals,
-  type TierTotals,
-} from '../types/racing';
+  type VerifiedMarqueeRaceday,
+  type VerifiedSeasonRecord,
+} from '../types/realData';
 
-export function exportMeetingsToCsv(meetings: MeetingRecord[], filename = 'hkjc-turnover-meetings.csv'): void {
+export function exportVerifiedSeasonsCsv(seasons: VerifiedSeasonRecord[]): void {
+  const headers = [
+    'season',
+    'totalTurnoverB_HKD',
+    'localHkTurnoverB_HKD',
+    'localCommingleTurnoverB_HKD',
+    'simulcastHkTurnoverB_HKD',
+    'simulcastWorldPoolTurnoverB_HKD',
+    'localMeetings',
+    'simulcastDays',
+    'simulcastRaces',
+    'worldPoolRaces',
+    'attendance',
+    'touristAttendance',
+    'irdBettingDutyM_HKD',
+    'sourceUrl',
+  ];
+
+  const rows = seasons.map((s) => [
+    s.season,
+    s.totalTurnoverB,
+    s.localHkTurnoverB ?? '',
+    s.localCommingleTurnoverB ?? '',
+    s.simulcastHkTurnoverB ?? '',
+    s.simulcastWorldPoolTurnoverB ?? '',
+    s.localMeetings,
+    s.simulcastDays ?? '',
+    s.simulcastRaces ?? '',
+    s.worldPoolRaces ?? '',
+    s.attendance ?? '',
+    s.touristAttendance ?? '',
+    s.irdBettingDutyM ?? '',
+    s.sourceUrl,
+  ]);
+
+  triggerDownload([headers.join(','), ...rows.map((r) => r.join(','))].join('\n'), 'hkjc-verified-seasons-2018-2026.csv');
+}
+
+export function exportMarqueeRacedaysCsv(racedays: VerifiedMarqueeRaceday[]): void {
+  const headers = [
+    'date',
+    'season',
+    'eventGroup',
+    'eventName',
+    'venue',
+    'totalTurnoverB_HKD',
+    'commingleTurnoverM_HKD',
+    'attendance',
+    'touristAttendance',
+    'sourceLabel',
+    'sourceUrl',
+  ];
+
+  const rows = racedays.map((m) => [
+    m.date,
+    m.season,
+    `"${m.eventGroup}"`,
+    `"${m.eventName.replace(/"/g, '""')}"`,
+    `"${m.venue}"`,
+    m.totalTurnoverB,
+    m.commingleTurnoverM ?? '',
+    m.attendance ?? '',
+    m.touristAttendance ?? '',
+    `"${m.sourceLabel}"`,
+    m.sourceUrl,
+  ]);
+
+  triggerDownload([headers.join(','), ...rows.map((r) => r.join(','))].join('\n'), 'hkjc-verified-marquee-racedays.csv');
+}
+
+export function downloadCustomLabTemplateCsv(): void {
   const headers = [
     'date',
     'season',
     'venue',
-    'meetingType',
-    'slot',
+    'raceNo',
+    'horseClass',
     'eventName',
-    'jurisdiction',
-    'isWorldPool',
-    'raceCount',
     'totalTurnoverHKD',
     'localHkTurnoverHKD',
     'commingleTurnoverHKD',
-    'commingleSharePct',
-    'avgPerRaceHKD',
     ...ALL_POOL_CODES,
-    'provenance',
+  ].join(',');
+
+  const sampleRows = [
+    '2026-12-27,2026/27,ST,1,Class 4,"Sha Tin Race 1 (Sample Row — Replace With Your Real Data)",112500000,81000000,31500000,21000000,15500000,23500000,18500000,4500000,8200000,6100000,10200000,5000000,0,0,0,0,0',
+    '2026-12-27,2026/27,ST,7,Group 3,"Sha Tin Race 7 (Sample Row — Replace With Your Real Data)",186400000,124000000,62400000,39000000,27000000,34000000,26400000,8500000,14200000,10300000,17500000,9500000,0,0,0,0,0',
   ];
 
-  const rows = meetings.map((m) => [
-    m.date,
-    m.season,
-    m.venue,
-    m.meetingType,
-    m.slot,
-    `"${(m.eventName || '').replace(/"/g, '""')}"`,
-    `"${m.jurisdiction}"`,
-    m.isWorldPool ? 'true' : 'false',
-    m.raceCount,
-    m.totalTurnover,
-    m.localHkTurnover,
-    m.commingleTurnover,
-    (m.commingleShare * 100).toFixed(2),
-    m.avgPerRace,
-    ...ALL_POOL_CODES.map((p) => m.pools[p] ?? 0),
-    m.provenance,
-  ]);
+  triggerDownload([headers, ...sampleRows].join('\n'), 'hkjc-custom-raw-data-template.csv');
+}
 
-  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+function triggerDownload(content: string, filename: string): void {
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
-export function downloadImportTemplateCsv(): void {
-  const sample = [
-    'date,season,venue,meetingType,slot,eventName,jurisdiction,isWorldPool,raceCount,totalTurnoverHKD,localHkTurnoverHKD,commingleTurnoverHKD,WIN,PLA,QIN,QPL,FCT,TCE,TRI,QTT_F4,DBL,TBL,DT,TT,6UP,JKC_TNC',
-    '2026-12-27,2026/27,ST,Local,Day,"Sha Tin Custom Sample Day",Hong Kong,false,10,1520000000,1080000000,440000000,275000000,210000000,290000000,228000000,62000000,112000000,76000000,136000000,58000000,19000000,14000000,12000000,16000000,12000000',
-  ].join('\n');
-  const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'hkjc-import-template.csv';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -97,123 +134,71 @@ function splitCsvLine(line: string): string[] {
   return out;
 }
 
-function buildDefaultPools(total: number): PoolTotals {
-  const weights: Record<PoolCode, number> = {
-    WIN: 0.185,
-    PLA: 0.14,
-    QIN: 0.19,
-    QPL: 0.15,
-    FCT: 0.04,
-    TCE: 0.072,
-    TRI: 0.05,
-    QTT_F4: 0.088,
-    DBL: 0.036,
-    TBL: 0.011,
-    DT: 0.009,
-    TT: 0.009,
-    '6UP': 0.011,
-    JKC_TNC: 0.009,
-  };
-  const pools = {} as PoolTotals;
-  let running = 0;
-  ALL_POOL_CODES.forEach((p, idx) => {
-    if (idx === ALL_POOL_CODES.length - 1) {
-      pools[p] = Math.max(0, Math.round(total - running));
-    } else {
-      const v = Math.round(total * weights[p]);
-      pools[p] = v;
-      running += v;
-    }
-  });
-  return pools;
+function parseOptionalNumber(val: unknown): number | null {
+  if (val === undefined || val === null || val === '') return null;
+  const num = Number(String(val).replace(/,/g, ''));
+  return Number.isFinite(num) ? num : null;
 }
 
-function computeTierTotals(pools: PoolTotals): TierTotals {
-  return {
-    core_straight: pools.WIN + pools.PLA,
-    pair: pools.QIN + pools.QPL,
-    single_exotic: pools.FCT + pools.TCE + pools.TRI + pools.QTT_F4,
-    multi_leg: pools.DBL + pools.TBL + pools.DT + pools.TT + pools['6UP'] + pools.JKC_TNC,
-  };
-}
-
-export function parseUploadedMeetingsFile(content: string, filename: string): MeetingRecord[] {
+export function parseCustomRawFile(content: string, filename: string): CustomRawRow[] {
   const trimmed = content.trim();
   if (!trimmed) throw new Error('Uploaded file is empty.');
 
+  let rawObjects: Record<string, unknown>[];
   if (filename.toLowerCase().endsWith('.json') || trimmed.startsWith('[') || trimmed.startsWith('{')) {
     const parsed = JSON.parse(trimmed);
-    const arr = Array.isArray(parsed) ? parsed : parsed.meetings;
+    const arr = Array.isArray(parsed) ? parsed : parsed.rows ?? parsed.meetings ?? parsed.races;
     if (!Array.isArray(arr) || arr.length === 0) {
-      throw new Error('JSON must be an array of meeting objects or an object with a "meetings" array.');
+      throw new Error('JSON must be a non-empty array of records (or an object containing rows/meetings/races).');
     }
-    return arr.map((item, idx) => normalizeUploadedRecord(item, idx));
-  }
-
-  const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  if (lines.length < 2) {
-    throw new Error('CSV must include a header row and at least one meeting row.');
-  }
-  const headers = splitCsvLine(lines[0]);
-  return lines.slice(1).map((line, idx) => {
-    const cols = splitCsvLine(line);
-    const obj: Record<string, string> = {};
-    headers.forEach((h, i) => {
-      obj[h] = cols[i] ?? '';
+    rawObjects = arr;
+  } else {
+    const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length < 2) {
+      throw new Error('CSV must include a header row and at least one data row.');
+    }
+    const headers = splitCsvLine(lines[0]);
+    rawObjects = lines.slice(1).map((line) => {
+      const cols = splitCsvLine(line);
+      const obj: Record<string, string> = {};
+      headers.forEach((h, i) => {
+        obj[h] = cols[i] ?? '';
+      });
+      return obj;
     });
-    return normalizeUploadedRecord(obj, idx);
+  }
+
+  return rawObjects.map((raw, idx) => {
+    const pools: Partial<Record<PoolCode, number>> = {};
+    let poolSum = 0;
+    for (const code of ALL_POOL_CODES) {
+      const v = parseOptionalNumber(raw[code]);
+      if (v !== null && v > 0) {
+        pools[code] = v;
+        poolSum += v;
+      }
+    }
+
+    const explicitTotal = parseOptionalNumber(
+      raw.totalTurnoverHKD ?? raw.totalTurnover ?? raw.turnover ?? raw.investment,
+    );
+    const totalTurnoverHKD = explicitTotal ?? poolSum;
+    if (!totalTurnoverHKD || totalTurnoverHKD <= 0) {
+      throw new Error(`Row ${idx + 1} is missing a positive totalTurnoverHKD or pool values.`);
+    }
+
+    return {
+      id: String(raw.id || `ROW_${idx + 1}`),
+      date: String(raw.date || `Row ${idx + 1}`),
+      season: String(raw.season || 'Custom'),
+      venue: String(raw.venue || 'ST'),
+      raceNo: parseOptionalNumber(raw.raceNo),
+      horseClass: String(raw.horseClass || 'Unspecified'),
+      eventName: String(raw.eventName || `${raw.venue || 'Meeting'} ${raw.date || idx + 1}`),
+      totalTurnoverHKD,
+      localHkTurnoverHKD: parseOptionalNumber(raw.localHkTurnoverHKD ?? raw.localHkTurnover),
+      commingleTurnoverHKD: parseOptionalNumber(raw.commingleTurnoverHKD ?? raw.commingleTurnover),
+      pools,
+    };
   });
-}
-
-function normalizeUploadedRecord(raw: Record<string, unknown>, idx: number): MeetingRecord {
-  const date = String(raw.date || `2026-12-${String((idx % 28) + 1).padStart(2, '0')}`);
-  const season = String(raw.season || '2026/27');
-  const venueRaw = String(raw.venue || 'ST').toUpperCase();
-  const venue: 'ST' | 'HV' | 'SIM' = venueRaw === 'HV' ? 'HV' : venueRaw === 'SIM' ? 'SIM' : 'ST';
-  const meetingType: 'Local' | 'Simulcast' =
-    String(raw.meetingType || '').toLowerCase() === 'simulcast' || venue === 'SIM' ? 'Simulcast' : 'Local';
-  const slotRaw = String(raw.slot || (venue === 'HV' ? 'Night' : venue === 'SIM' ? 'Simulcast' : 'Day'));
-  const slot: 'Day' | 'Night' | 'Simulcast' =
-    slotRaw === 'Night' ? 'Night' : slotRaw === 'Simulcast' ? 'Simulcast' : 'Day';
-  const raceCount = Math.max(1, Number(raw.raceCount || 10));
-
-  const totalTurnover = Math.max(1, Number(raw.totalTurnoverHKD ?? raw.totalTurnover ?? 1_400_000_000));
-  const commingleTurnover = Number(
-    raw.commingleTurnoverHKD ?? raw.commingleTurnover ?? Math.round(totalTurnover * 0.28),
-  );
-  const localHkTurnover = Number(
-    raw.localHkTurnoverHKD ?? raw.localHkTurnover ?? Math.max(0, totalTurnover - commingleTurnover),
-  );
-
-  const hasExplicitPools = ALL_POOL_CODES.some((p) => Number(raw[p] ?? 0) > 0);
-  const pools: PoolTotals = hasExplicitPools
-    ? (Object.fromEntries(ALL_POOL_CODES.map((p) => [p, Math.max(0, Math.round(Number(raw[p] ?? 0)))])) as PoolTotals)
-    : buildDefaultPools(totalTurnover);
-
-  const poolSum = Object.values(pools).reduce((a, b) => a + b, 0) || totalTurnover;
-
-  return {
-    id: String(raw.id || `CUSTOM_${date}_${venue}_${idx + 1}`),
-    date,
-    season,
-    meetingIndex: Number(raw.meetingIndex || idx + 1),
-    venue,
-    venueName: venue === 'ST' ? 'Sha Tin' : venue === 'HV' ? 'Happy Valley' : 'Simulcast',
-    meetingType,
-    slot,
-    isMarquee: String(raw.isMarquee).toLowerCase() === 'true',
-    eventName: String(raw.eventName || `Custom Meeting (${date})`),
-    isWorldPool: String(raw.isWorldPool).toLowerCase() === 'true',
-    isJackpotMeeting: String(raw.isJackpotMeeting).toLowerCase() === 'true',
-    jurisdiction: String(raw.jurisdiction || (venue === 'SIM' ? 'Overseas' : 'Hong Kong')),
-    raceCount,
-    totalTurnover: poolSum,
-    localHkTurnover,
-    commingleTurnover,
-    commingleShare: Number((commingleTurnover / Math.max(1, poolSum)).toFixed(4)),
-    avgPerRace: Math.round(poolSum / raceCount),
-    tierTotals: computeTierTotals(pools),
-    pools,
-    provenance: 'custom_import',
-  };
 }

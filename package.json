@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "data:build": "python3 scripts/build_dataset.py && python3 scripts/verify_dataset.py",
-    "data:fetch": "python3 scripts/fetch_hkjc_live.py"
+    "data:verify": "python3 scripts/verify_real_data.py"
   },
   "dependencies": {
     "echarts": "^5.6.0",
